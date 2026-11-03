@@ -31,7 +31,12 @@
 #'             instrument precision for each gas must be provided in
 #'             \code{dataframe}. The precision sets the \code{MDF} column and
 #'             also kappa-max, and so the curvature allowed to the HM model:
-#'             changing it can change \code{HM.flux}. See
+#'             changing it can change \code{HM.flux}. It is also the noise
+#'             level against which \code{\link[goFlux]{best.flux}} compares
+#'             the residuals (RMSE, MAE) and the standard error of each fit.
+#'             Pass the precision itself, not a multiple of it: put the
+#'             detection multiplier in \code{conf} (e.g. \code{conf = 0.95}),
+#'             which scales only the MDF and kappa-max. See
 #'             \code{\link[goFlux]{empirical.prec}} to estimate it from the
 #'             data.
 #' @param Area numerical value; area of the soil surface inside the chamber
