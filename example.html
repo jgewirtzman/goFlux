@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -173,14 +208,8 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./tutorial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorial</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./precision.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Precision and MDF</span></a>
+ <span class="menu-text">Precision and detection</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -232,6 +261,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#create-an-auxiliary-file" id="toc-create-an-auxiliary-file" class="nav-link active" data-scroll-target="#create-an-auxiliary-file">Create an auxiliary file</a></li>
   <li><a href="#sec-simple" id="toc-sec-simple" class="nav-link" data-scroll-target="#sec-simple">Simple workflow</a></li>
   <li><a href="#sec-divided" id="toc-sec-divided" class="nav-link" data-scroll-target="#sec-divided">Divided workflow</a></li>
+  <li><a href="#sec-detection" id="toc-sec-detection" class="nav-link" data-scroll-target="#sec-detection">Worked example: precision, detection classes and quality flags</a></li>
   </ul>
 </nav>
     </div>
@@ -331,8 +361,103 @@ ul.task-list li input[type="checkbox"] {
   "><i class="fa fa-save"></i>  Divided workflow</button>
 </div>
 </div>
+</section>
+<section id="sec-detection" class="level4">
+<h4 class="anchored" data-anchor-id="sec-detection">Worked example: precision, detection classes and quality flags</h4>
+<p>This example runs <a href="./precision.html">empirical precision, detection classes</a> and <a href="./qualityflags.html">quality flags</a> on five CH<sub>4</sub> closures that come with the package (<code>example.closures</code>): emission and uptake on tree stems, uptake by a forest soil, a flux close to zero and a closure that probably failed. They were logged at 1 s by one ultra-portable GHG analyzer from Los Gatos Research.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(goFlux)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ex  <span class="ot">&lt;-</span> <span class="fu">example.closures</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"emission_stem_semirigid"</span>, <span class="st">"uptake_stem"</span>, <span class="st">"ambiguous_stem"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>         <span class="st">"failed_closure_stem"</span>, <span class="st">"uptake_soil"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> ex<span class="sc">$</span>data[ex<span class="sc">$</span>data<span class="sc">$</span>UniqueID <span class="sc">%in%</span> ids, ]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Precision of the analyzer, estimated from the closures</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">empirical.prec</span>(data, <span class="st">"CH4dry_ppb"</span>)<span class="sc">$</span>prec</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>sigma</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.976203</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fluxes, MDF, detection class and quality flags in one call</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span>CH4_prec <span class="ot">&lt;-</span> sigma</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">process.fluxes</span>(data, <span class="st">"CH4dry_ppb"</span>, <span class="at">prec =</span> sigma, <span class="at">conf =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>fluxes[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"det.MDF"</span>, <span class="st">"det.class"</span>, <span class="st">"qc.any"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 UniqueID    best.flux     det.MDF det.class qc.any
+1          ambiguous_stem -0.004630194 0.005000731 below MDF   TRUE
+2 emission_stem_semirigid  0.253722458 0.003397303  emission  FALSE
+3     failed_closure_stem  0.001804095 0.008161378 below MDF   TRUE
+4             uptake_soil -2.254161783 0.059116058    uptake  FALSE
+5             uptake_stem -0.175704976 0.008474656    uptake   TRUE</code></pre>
+</div>
+</div>
+<p>Fluxes are in nmol·m<sup>-2</sup>·s<sup>-1</sup>. The MDF applies to emission and uptake alike. The flux of <code>ambiguous_stem</code> (-0.0046) is smaller in magnitude than its MDF (0.005), so it is below the MDF: it cannot be distinguished from zero, but it is kept at its measured value. Three closures are flagged (<code>qc.any</code>) for review, all by <code>qc.convex</code>: their concentration accelerates.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/example.closures.R" target="_blank">View the <code>example.closures</code> source code on GitHub</a></p>
+<section id="usage" class="level5">
+<h5 class="anchored" data-anchor-id="usage">Usage</h5>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">example.closures</span>(<span class="at">which =</span> <span class="cn">NULL</span>, <span class="at">dead.band =</span> <span class="cn">NULL</span>, <span class="at">prec =</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">0.9</span>, <span class="dv">200</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments" class="level5">
+<h5 class="anchored" data-anchor-id="arguments">Arguments</h5>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 86%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>which</code></td>
+<td>character vector; keys of the closures to return (see Details). Default <code>NULL</code>: all eleven.</td>
+</tr>
+<tr class="even">
+<td><code>dead.band</code></td>
+<td>numerical; <code>NULL</code> (default) keeps the shipped <code>flag</code> column (the selected window). A number re-flags each closure from <code>start.time + dead.band</code> to the end of its record.</td>
+</tr>
+<tr class="odd">
+<td><code>prec</code></td>
+<td>numerical vector of length 3; instrument precision of CO2 (ppm), CH4 (ppb) and H2O (ppm), written to the <code>*_prec</code> columns. Default <code>c(0.35, 0.9, 200)</code>, the datasheet values used for the ABB/LGR GLA131 (MGGA) on the goFlux website; replace them for the LI-7810 closure or with an empirical precision (<code>empirical.prec</code>).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details" class="level5">
+<h5 class="anchored" data-anchor-id="details">Details</h5>
+<p>Keys (campaign type, analyzer and logging interval):</p>
+<ul>
+<li><strong><code>emission_stem_semirigid</code></strong>: clean emission; upland tree stem, UGGA, 1 s, 765 s window.</li>
+<li><strong><code>emission_upland_stem</code></strong>: clean mid-range emission; upland tree stem, UGGA, 5 s.</li>
+<li><strong><code>below_detection_stem</code></strong>: CO2 rises cleanly, CH4 flat; upland tree stem, UGGA, 5 s.</li>
+<li><strong><code>failed_closure_stem</code></strong>: CO2 not rising, CH4 below MDF; upland tree stem, UGGA, 1 s.</li>
+<li><strong><code>ambiguous_stem</code></strong>: CH4 uptake just beyond the MDF over a flat CO2 tracer; upland tree stem, UGGA, 1 s.</li>
+<li><strong><code>uptake_stem</code></strong>: strong stem uptake with CO2 rising; upland tree stem, UGGA, 1 s.</li>
+<li><strong><code>uptake_soil</code></strong>: strong soil CH4 uptake; forest soil collar, UGGA, 1 s.</li>
+<li><strong><code>high_flux_wetland_stem</code></strong>: large mangrove-stem emission; GLA131, 1 s.</li>
+<li><strong><code>ebullition_floating</code></strong>: one bubble (5 samples at 42-46 s, about 675 ppb) in a floating-chamber incubation; GLA131, 1 s. For <code>goAquaFlux</code>.</li>
+<li><strong><code>ebullition_overshoot</code></strong>: one small bubble (settled step about 28 ppb at 38 s) whose concentration first peaks about 23 ppb above the settled level and decays within a few seconds, so that <code>find.bubbles</code> keeps its re-equilibration (overshoot) term; only 28 observations precede it, too few for the default pre-bubble diffusive window; GLA131, 1 s. For <code>goAquaFlux</code>.</li>
+<li><strong><code>emission_li7810_stem</code></strong>: clean emission, second analyzer format; tree stem, LI-7810, 1 s (<code>Tcham</code> is the campaign default).</li>
+</ul>
+<p><strong>Relabelling.</strong> <code>UniqueID</code>s are descriptive keys; tree tags, plot codes, species, operators, file names and dates are removed; the time axis is a synthetic calendar (2000-01-01 + one day per closure) that keeps every sampling interval; analyzer, chamber family, geometry (<code>Area</code>, <code>Vtot</code>, <code>Tcham</code>, <code>Pcham</code>), season and year are kept. The source IDs of the closures are listed in <code>build_examples.R</code> for provenance. The extraction script (<code>build_examples.R</code>) and per-closure checks (<code>example_closures_diagnostics.csv</code>: timestamp gaps and the largest single-sample step) are in <code>system.file("extdata", "example_closures", package = "goFlux")</code>.</p>
+<p><strong>Data sources and citation.</strong> Upland stem and soil closures: Yale-Myers Forest (CT, USA) chamber-flux record 2020-2021 (J. Gewirtzman and colleagues, Yale School of the Environment). Wetland closures (<code>high_flux_wetland_stem</code>, <code>ebullition_floating</code>, <code>ebullition_overshoot</code>): ground component of the NASA Carbon Monitoring System BlueFlux campaign, south Florida (Poulter et al.&nbsp;2023). <code>emission_li7810_stem</code>: Santa Fe 2026 campaign (J. Gewirtzman). Released with the permission of the data owners.</p>
+</section>
+<section id="examples" class="level5">
+<h5 class="anchored" data-anchor-id="examples">Examples</h5>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ex <span class="ot">&lt;-</span> <span class="fu">example.closures</span>()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ex<span class="sc">$</span>aux[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"campaign_type"</span>, <span class="st">"analyzer"</span>)]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>one <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"failed_closure_stem"</span>)<span class="sc">$</span>data</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(one<span class="sc">$</span>flag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

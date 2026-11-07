@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Empirical precision and detection limits – goFlux</title>
+<title>Empirical precision and detection classes – goFlux</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -61,7 +61,27 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -72,7 +92,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./qualityflags.html" rel="next">
-<link href="./tutorial.html" rel="prev">
+<link href="./bestflux.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -141,6 +161,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="custom.scss">
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar docked quarto-light">
@@ -152,7 +173,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./precision.html">Precision and MDF</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./precision.html">Precision and detection</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -234,14 +255,8 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./tutorial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorial</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./precision.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Precision and MDF</span></a>
+ <span class="menu-text">Precision and detection</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -290,56 +305,42 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#estimate-the-precision-from-the-closures" id="toc-estimate-the-precision-from-the-closures" class="nav-link active" data-scroll-target="#estimate-the-precision-from-the-closures">Estimate the precision from the closures</a>
+  <li><a href="#empirical.prec" id="toc-empirical.prec" class="nav-link active" data-scroll-target="#empirical.prec"><code>empirical.prec</code> for the instrument precision</a>
   <ul>
-  <li><a href="#the-checks-reported-with-σ" id="toc-the-checks-reported-with-σ" class="nav-link" data-scroll-target="#the-checks-reported-with-σ">The checks reported with σ</a></li>
-  <li><a href="#why-not-the-alternatives" id="toc-why-not-the-alternatives" class="nav-link" data-scroll-target="#why-not-the-alternatives">Why not the alternatives</a></li>
-  <li><a href="#what-σ-cannot-see-drift" id="toc-what-σ-cannot-see-drift" class="nav-link" data-scroll-target="#what-σ-cannot-see-drift">What σ cannot see: drift</a></li>
-  <li><a href="#compare-with-the-datasheet-at-your-logging-interval" id="toc-compare-with-the-datasheet-at-your-logging-interval" class="nav-link" data-scroll-target="#compare-with-the-datasheet-at-your-logging-interval">Compare with the datasheet at your logging interval</a></li>
-  </ul></li>
-  <li><a href="#state-the-multiplier" id="toc-state-the-multiplier" class="nav-link" data-scroll-target="#state-the-multiplier">State the multiplier</a></li>
-  <li><a href="#reporting" id="toc-reporting" class="nav-link" data-scroll-target="#reporting">Reporting</a></li>
-  <li><a href="#a-second-test-the-regression-interval" id="toc-a-second-test-the-regression-interval" class="nav-link" data-scroll-target="#a-second-test-the-regression-interval">A second test: the regression interval</a></li>
-  <li><a href="#transforming-fluxes-that-include-zeros-and-uptake" id="toc-transforming-fluxes-that-include-zeros-and-uptake" class="nav-link" data-scroll-target="#transforming-fluxes-that-include-zeros-and-uptake">Transforming fluxes that include zeros and uptake</a></li>
-  <li><a href="#function-reference" id="toc-function-reference" class="nav-link" data-scroll-target="#function-reference">Function reference</a>
-  <ul>
-  <li><a href="#empirical.prec" id="toc-empirical.prec" class="nav-link" data-scroll-target="#empirical.prec"><code>empirical.prec</code></a>
-  <ul class="collapse">
   <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
   <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
   <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  <li><a href="#usage-tips" id="toc-usage-tips" class="nav-link" data-scroll-target="#usage-tips">Usage tips</a></li>
   </ul></li>
-  <li><a href="#flux.class" id="toc-flux.class" class="nav-link" data-scroll-target="#flux.class"><code>flux.class</code></a>
-  <ul class="collapse">
+  <li><a href="#spec.at.interval" id="toc-spec.at.interval" class="nav-link" data-scroll-target="#spec.at.interval"><code>spec.at.interval</code> for the datasheet precision at another logging interval</a>
+  <ul>
   <li><a href="#usage-1" id="toc-usage-1" class="nav-link" data-scroll-target="#usage-1">Usage</a></li>
   <li><a href="#arguments-1" id="toc-arguments-1" class="nav-link" data-scroll-target="#arguments-1">Arguments</a></li>
-  <li><a href="#details-1" id="toc-details-1" class="nav-link" data-scroll-target="#details-1">Details</a></li>
   <li><a href="#examples-1" id="toc-examples-1" class="nav-link" data-scroll-target="#examples-1">Examples</a></li>
-  <li><a href="#references-1" id="toc-references-1" class="nav-link" data-scroll-target="#references-1">References</a></li>
   </ul></li>
-  <li><a href="#closure.time" id="toc-closure.time" class="nav-link" data-scroll-target="#closure.time"><code>closure.time</code></a>
-  <ul class="collapse">
+  <li><a href="#closure.time" id="toc-closure.time" class="nav-link" data-scroll-target="#closure.time"><code>closure.time</code> for the closure duration</a>
+  <ul>
   <li><a href="#usage-2" id="toc-usage-2" class="nav-link" data-scroll-target="#usage-2">Usage</a></li>
   <li><a href="#arguments-2" id="toc-arguments-2" class="nav-link" data-scroll-target="#arguments-2">Arguments</a></li>
-  <li><a href="#details-2" id="toc-details-2" class="nav-link" data-scroll-target="#details-2">Details</a></li>
+  <li><a href="#details-1" id="toc-details-1" class="nav-link" data-scroll-target="#details-1">Details</a></li>
   <li><a href="#examples-2" id="toc-examples-2" class="nav-link" data-scroll-target="#examples-2">Examples</a></li>
   </ul></li>
-  <li><a href="#spec.at.interval" id="toc-spec.at.interval" class="nav-link" data-scroll-target="#spec.at.interval"><code>spec.at.interval</code></a>
-  <ul class="collapse">
+  <li><a href="#flux.class" id="toc-flux.class" class="nav-link" data-scroll-target="#flux.class"><code>flux.class</code> for detection classes</a>
+  <ul>
   <li><a href="#usage-3" id="toc-usage-3" class="nav-link" data-scroll-target="#usage-3">Usage</a></li>
   <li><a href="#arguments-3" id="toc-arguments-3" class="nav-link" data-scroll-target="#arguments-3">Arguments</a></li>
+  <li><a href="#details-2" id="toc-details-2" class="nav-link" data-scroll-target="#details-2">Details</a></li>
   <li><a href="#examples-3" id="toc-examples-3" class="nav-link" data-scroll-target="#examples-3">Examples</a></li>
+  <li><a href="#usage-tips-1" id="toc-usage-tips-1" class="nav-link" data-scroll-target="#usage-tips-1">Usage tips</a></li>
+  <li><a href="#reporting" id="toc-reporting" class="nav-link" data-scroll-target="#reporting">Reporting</a></li>
   </ul></li>
-  <li><a href="#flux.asinh" id="toc-flux.asinh" class="nav-link" data-scroll-target="#flux.asinh"><code>flux.asinh</code></a>
-  <ul class="collapse">
+  <li><a href="#flux.asinh" id="toc-flux.asinh" class="nav-link" data-scroll-target="#flux.asinh"><code>flux.asinh</code> for transforming fluxes that include zeros and uptake</a>
+  <ul>
   <li><a href="#usage-4" id="toc-usage-4" class="nav-link" data-scroll-target="#usage-4">Usage</a></li>
   <li><a href="#arguments-4" id="toc-arguments-4" class="nav-link" data-scroll-target="#arguments-4">Arguments</a></li>
   <li><a href="#details-3" id="toc-details-3" class="nav-link" data-scroll-target="#details-3">Details</a></li>
   <li><a href="#examples-4" id="toc-examples-4" class="nav-link" data-scroll-target="#examples-4">Examples</a></li>
-  <li><a href="#references-2" id="toc-references-2" class="nav-link" data-scroll-target="#references-2">References</a></li>
-  </ul></li>
   </ul></li>
   </ul>
 </nav>
@@ -349,8 +350,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Empirical precision and detection limits</h1>
-<p class="subtitle lead">Estimate the instrument precision from your own record and state the confidence level of the minimal detectable flux</p>
+<h1 class="title">Empirical precision and detection classes</h1>
 </div>
 
 
@@ -367,134 +367,31 @@ window.Quarto = {
 </header>
 
 
-<p>The <a href="./bestflux.html#minimal-detectable-flux">minimal detectable flux</a> (MDF) of <code>goFlux</code> is built on the instrument precision <code>prec</code> and the measurement time:</p>
-<p><span class="math display">\[MDF = \frac{prec}{t} \times \frac{V \cdot P}{R \cdot T \cdot A}\]</span></p>
-<p>By default <code>prec</code> is the manufacturer’s specification, given at import (e.g.&nbsp;<code>prec = c(3.5, 0.6, 45)</code> for the LI-7810). Field-worn analyzers are noisier than their datasheet, so an MDF built on the datasheet value is optimistic. Two things help: estimate the precision from the data, and state the multiplier applied to it.</p>
-<section id="estimate-the-precision-from-the-closures" class="level2">
-<h2 class="anchored" data-anchor-id="estimate-the-precision-from-the-closures">Estimate the precision from the closures</h2>
-<p><code>empirical.prec()</code> estimates the precision (1 σ) closure by closure from the <strong>second differences</strong> of the concentration inside the fitted window (rows with <code>flag == 1</code>):</p>
-<p><span class="math display">\[\sigma_i = \frac{MAD(x_{k+1} - 2x_k + x_{k-1})}{\sqrt{6}}\]</span></p>
-<p>A straight line, i.e.&nbsp;the flux, cancels exactly in a second difference, while independent errors of standard deviation σ give <span class="math inline">\(Var = (1^2 + 2^2 + 1^2)\,\sigma^2 = 6\sigma^2\)</span>. MAD is the median absolute deviation scaled by 1.4826 (<code>stats::mad</code> applies it by default; do not multiply twice); 1.4826 is the Gaussian consistency factor, not a confidence multiplier. The estimator is a robust, median-based form of the one-sample Hadamard deviation (Riley 2008, NIST SP 1065, doi:10.6028/NIST.SP.1065), not the mean-square Hadamard statistic itself. The precision of a group of closures (one analyzer × field day × logging interval × gas) is the <strong>median</strong> of <span class="math inline">\(\sigma_i\)</span> over its closures, so a few large, curved or bubbly closures cannot set it.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(goFlux)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># median over the closures of the per-closure second-difference precision</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># one value per field day, campaign, analyzer ... (any column of the data frame)</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">by =</span> <span class="st">"DATE"</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the per-closure values</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(<span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>), <span class="st">"closures"</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># one value per measurement, Allan deviation SD(dx)/sqrt(2) on the flagged window</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">method =</span> <span class="st">"allan"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Second differences never span a gap or a change of logging interval; if the closures of a group were logged at different intervals, one row per interval (<code>dt_s</code>) is returned with a warning.</p>
-<section id="the-checks-reported-with-σ" class="level3">
-<h3 class="anchored" data-anchor-id="the-checks-reported-with-σ">The checks reported with σ</h3>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>column</th>
-<th>expected</th>
-<th>warns when</th>
-<th>meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>ac1</code></td>
-<td>−2/3</td>
-<td>&gt; −0.5</td>
-<td>lag-1 autocorrelation of the second differences: red or drift-dominated noise, which σ understates over a closure</td>
-</tr>
-<tr class="even">
-<td><code>zero.frac</code></td>
-<td>~0</td>
-<td>≥ 0.3</td>
-<td>fraction of exactly-zero first differences: the analyzer logs one gas per row (e.g.&nbsp;Picarro G4301) or the record is quantized; keep each gas’s fresh rows first</td>
-</tr>
-<tr class="odd">
-<td><code>d1c.ratio</code></td>
-<td>~1</td>
-<td>outside 0.8–1.2</td>
-<td>σ from first differences centred on each closure’s own median, over σ: trend or curvature leaking into first differences</td>
-</tr>
-</tbody>
-</table>
-<p>Passing the checks does not prove that the errors are independent at the time scale of a closure, nor that there is no drift.</p>
-</section>
-<section id="why-not-the-alternatives" class="level3">
-<h3 class="anchored" data-anchor-id="why-not-the-alternatives">Why not the alternatives</h3>
-<p>Whole-record first differences count the differences in slope between closures as noise (worse with high or variable fluxes, low-noise analyzers and coarse logging); whole-record second differences include changes of slope between closures; first differences centred per closure absorb curvature; residuals of a fitted curve absorb bubbles and misfit; the minimum over rolling windows is biased low. The Allan deviation (<code>method = "allan"</code>) and the whole-record first-difference MAD (<code>method = "mad_diff1"</code>) are kept as documented comparison methods only.</p>
-<p>The whole-record first-difference MAD was used in earlier versions of this function. It took the MAD of the <em>first</em> differences of the whole record. A first difference contains the closure’s slope × Δt, and closures differ in slope, so the spread of slopes <em>between</em> closures is counted as noise (two noise-free closures rising 0 and 10 ppb per step give about 5 ppb). The effect is small at 1 Hz and grows at coarser logging. That estimator is kept as <code>method = "mad_diff1"</code> for comparison with earlier results only.</p>
-</section>
-<section id="what-σ-cannot-see-drift" class="level3">
-<h3 class="anchored" data-anchor-id="what-σ-cannot-see-drift">What σ cannot see: drift</h3>
-<p>Any difference-based precision is blind to instrument drift and to slow leaks: both change the concentration smoothly over a closure and so look like a flux, not like noise. A straight-line drift cancels from σ exactly as the flux does, so σ says nothing about drift. Make periodic <strong>blank closures</strong> on an inert surface (a sealed chamber on a plate or foil); their apparent flux is the drift or leak floor (<code>qc.flags(blank.slope = )</code>). Reference, zero or span gases check the analyzer’s stability. The ambient record around the closures mostly reflects real ambient variability: use it as a flag of an unstable analyzer only, never subtract it.</p>
-</section>
-<section id="compare-with-the-datasheet-at-your-logging-interval" class="level3">
-<h3 class="anchored" data-anchor-id="compare-with-the-datasheet-at-your-logging-interval">Compare with the datasheet at your logging interval</h3>
-<p>Manufacturers quote precision at 1 s. If each value of a record logged every Δt seconds is the <em>average</em> of the readings over that interval, white noise is averaged down by <span class="math inline">\(\sqrt{\Delta t}\)</span>, and the <code>prec</code> of a 5 s or 10 s record should be compared with <code>spec.at.interval(spec_1s, dt_s)</code> (the datasheet value ÷ <span class="math inline">\(\sqrt{\Delta t}\)</span>), not with the 1 s figure. Logging every 5 s does not by itself mean averaging over 5 s: check the acquisition settings. The raw files of the ABB/LGR GLA131, for example, report a within-interval standard deviation per row (<code>[CH4]_ppm_sd</code>): non-zero when the row is an average, zero at 1 Hz. The empirical precision at the recorded interval needs no rescaling.</p>
-</section>
-</section>
-<section id="state-the-multiplier" class="level2">
-<h2 class="anchored" data-anchor-id="state-the-multiplier">State the multiplier</h2>
-<p>With <code>prec</code> = 1 σ, <code>MDF = prec / t × flux.term</code> is a one-sigma benchmark, with <code>t</code> the closure duration in seconds: the span of the window plus one logging interval (<code>closure.time()</code>), never the number of observations. <code>MDF()</code>, <code>goFlux()</code>, <code>best.flux()</code> and <code>flux.class()</code> accept <code>conf</code>, which labels the multiplier <span class="math inline">\(z = qnorm(1 - (1 - conf)/2)\)</span> applied to the precision: 1.96 for <code>conf = 0.95</code>, 1.645 for <code>conf = 0.90</code>. It is the Gaussian quantile for a single concentration difference: z = 1.96 is a benchmark multiplier, not a calibrated 95 % test of a fitted flux. Without <code>conf</code> nothing changes (<span class="math inline">\(z = 1\)</span>).</p>
-<p>The precision/time form is that of Christiansen et al.&nbsp;(2015), with z = 1. Wassmann et al.&nbsp;(2018) used an empirical, instrument-level precision (replicate ambient-air analyses) times 3. Parkin et al.&nbsp;(2012) derived detection limits by simulation; their coefficients are specific to their sampling designs.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)<span class="sc">$</span>prec</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># write the empirical precision into the prec column goFlux() reads ...</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>manID.UGGA<span class="sc">$</span>CH4_prec <span class="ot">&lt;-</span> sigma</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># ... and ask for a 95 % MDF</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>CH4_flux <span class="ot">&lt;-</span> <span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">conf =</span> <span class="fl">0.95</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(CH4_flux)          <span class="co"># the MDF criterion now uses the 95 % MDF</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># or scale an existing flux table before the MDF criterion is applied</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(CH4_flux, <span class="at">conf =</span> <span class="fl">0.95</span>)   <span class="co"># adds the column MDF.conf</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># classify each flux (emission / uptake / below MDF); fluxes keep their sign</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>CH4_det <span class="ot">&lt;-</span> <span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<p>The <a href="./bestflux.html#minimal-detectable-flux">minimal detectable flux</a> (MDF) of <code>best.flux</code> is built on the instrument precision given at import, by default the manufacturer’s specification. An analyzer in the field is often noisier than its datasheet, and sometimes quieter. The functions on this page estimate the precision from the closures themselves, compute the MDF at a stated confidence level, and classify each flux as emission, uptake or below the MDF.</p>
+<section id="empirical.prec" class="level3">
+<h3 class="anchored" data-anchor-id="empirical.prec"><code>empirical.prec</code> for the instrument precision</h3>
+<p>The function <code>empirical.prec</code> estimates the precision (1σ) of each closure from the <strong>second differences</strong> of the concentration inside its window of observation (rows with <code>flag == 1</code>):</p>
+<p><span class="math display">\[\mathbf{Eqn~15}~~~~~~\sigma_i = \frac{MAD(x_{k+1} - 2x_k + x_{k-1})}{\sqrt{6}}\]</span></p>
+<p>A straight line, i.e.&nbsp;the flux, cancels exactly in a second difference, while independent errors of standard deviation σ give a variance of <span class="math inline">\((1^2 + 2^2 + 1^2)\,\sigma^2 = 6\sigma^2\)</span>. The median absolute deviation (MAD, scaled by 1.4826) keeps an occasional bubble or disturbance from inflating σ. The precision of a group of closures (e.g.&nbsp;one analyzer on one field day) is the median of <span class="math inline">\(\sigma_i\)</span> over its closures, so a few large, curved or bubbly closures cannot set it. The estimator is a robust form of the Hadamard deviation <span class="citation" data-cites="riley2008">(<a href="#ref-riley2008" role="doc-biblioref">Riley, 2008</a>)</span>.</p>
+<p>Three checks are reported with σ:</p>
+<ul>
+<li><strong><code>ac1</code></strong>: lag-1 autocorrelation of the second differences, expected −2/3. A warning is given above −0.5: correlated noise, which σ understates.</li>
+<li><strong><code>zero.frac</code></strong>: fraction of exactly-zero first differences, expected near 0. A warning is given above 0.3: the analyzer logs one gas per row, or the record is quantized.</li>
+<li><strong><code>d1c.ratio</code></strong>: σ from first differences centred on each closure’s median, divided by σ, expected near 1. A warning is given outside 0.8–1.2: trend or curvature in the record.</li>
+</ul>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>The precision also shapes the HM fit
+<span class="screen-reader-only">Important</span>The precision cannot see drift
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The precision given to <code>goFlux()</code> sets kappa-max, and so the curvature allowed to the HM model and the model chosen by <code>best.flux()</code>: changing the precision can change the fluxes, not only the MDF. When comparing precisions, separate reclassifying fixed fits (<code>flux.class(prec = )</code>) from refitting.</p>
+<p>Instrument drift and slow leaks change the concentration smoothly over a closure and look like a flux, not like noise, so σ says nothing about them. Make periodic blank closures on an inert surface and compare fluxes with their apparent flux (<code>qc.flags(blank.slope = )</code>, see <a href="./qualityflags.html">Quality flags</a>).</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>With a stock goFlux
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>With an older goFlux the same <code>MDF</code> column is obtained by supplying <span class="math inline">\(1.96 \cdot \sigma\)</span> as <code>prec</code>, at import (<code>import.UGGA(..., prec = 1.96 * sigma)</code>) or in <code>goFlux(..., prec = 1.96 * sigma)</code>. That precision then also sets kappa-max, unlike <code>conf</code>, which scales only the MDF. Older versions also take <code>t = max(Etime) + 1</code>, which is short by one logging interval minus 1 s at 5 or 10 s logging.</p>
-</div>
-</div>
-</section>
-<section id="reporting" class="level2">
-<h2 class="anchored" data-anchor-id="reporting">Reporting</h2>
-<p>State the three ingredients: the precision estimator (datasheet, or the closure-median second-difference σ), the multiplier, and the closure duration in seconds, e.g.&nbsp;“MDF = 1.96 σ / t × flux term, with σ = 2.2 ppb (median of the second-difference precision of 14 closures, 1 s logging) and t = 300 s”. Fluxes below the MDF cannot be distinguished from zero by this benchmark; they are not zero, and stay signed in means and budgets. The flux table carries <code>prec</code>, <code>MDF</code> and, when <code>best.flux(conf = )</code> was used, <code>MDF.conf</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -505,37 +402,20 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The p-value of the linear slope (<code>LM.p.val</code>) answers a different question from the MDF: for the same linear model, <code>LM.p.val &lt; 0.05</code> is equivalent to a 95 % confidence interval of the slope that excludes zero. It gains precision with the number of observations and assumes independent residuals; the MDF does not depend on the number of observations. The two can disagree without either being wrong; report the estimate with its interval as well (Cowan et al.&nbsp;2025, <em>Eur. J. Soil Sci.</em> 76:e70104, doi:10.1111/ejss.70104). A linear-model p-value is not the test of an HM estimate.</p>
+<p>Code chunks under <strong>Usage</strong> sections are not part of the demonstration. They are meant to show how to use the function arguments.</p>
 </div>
 </div>
-</section>
-<section id="a-second-test-the-regression-interval" class="level2">
-<h2 class="anchored" data-anchor-id="a-second-test-the-regression-interval">A second test: the regression interval</h2>
-<p>With <code>dataframe</code>, <code>flux.class()</code> also returns the half-width of the confidence interval of the slope of a straight line through each closure’s readings, computed with the same precision as the MDF (<code>det.reg.half</code>, at <code>reg.conf</code>, default 0.95), the class it implies (<code>det.reg.class</code>: emission, uptake or not significant), and the lag-1 autocorrelation of that line’s residuals (<code>det.reg.ac1</code>). The interval narrows with the number of readings, so it detects smaller fluxes than the MDF, but it assumes independent residuals and tests the slope of a line whatever caused it. Positive <code>det.reg.ac1</code> means the interval is too narrow (Cowan et al.&nbsp;2025).</p>
-</section>
-<section id="transforming-fluxes-that-include-zeros-and-uptake" class="level2">
-<h2 class="anchored" data-anchor-id="transforming-fluxes-that-include-zeros-and-uptake">Transforming fluxes that include zeros and uptake</h2>
-<p>A log transformation drops every zero and negative flux. <code>flux.asinh()</code> returns the inverse hyperbolic sine of the fluxes divided by a scale <code>s</code>, which behaves like a straight line for |flux| below about <code>s</code> and like a logarithm above it, so zeros and uptake are kept. Use one typical MDF, shared by all the groups compared, as <code>s</code>: the result depends on it. Use the transformed values for tests of the typical flux, and report means and differences from the untransformed fluxes; <code>inverse = TRUE</code> back-transforms.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">median</span>(CH4_det<span class="sc">$</span>det.MDF)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>CH4_det<span class="sc">$</span>asinh <span class="ot">&lt;-</span> <span class="fu">flux.asinh</span>(CH4_det<span class="sc">$</span>best.flux, <span class="at">scale =</span> s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="function-reference" class="level2">
-<h2 class="anchored" data-anchor-id="function-reference">Function reference</h2>
-<section id="empirical.prec" class="level3">
-<h3 class="anchored" data-anchor-id="empirical.prec"><code>empirical.prec</code></h3>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/empirical.prec.R" target="_blank">View the <code>empirical.prec</code> source code on GitHub</a></p>
 <section id="usage" class="level4">
 <h4 class="anchored" data-anchor-id="usage">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  dataframe,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"hadamard"</span>, <span class="st">"allan"</span>, <span class="st">"mad_diff1"</span>),</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">tol =</span> <span class="fl">0.2</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">warn =</span> <span class="cn">TRUE</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  dataframe,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"hadamard"</span>, <span class="st">"allan"</span>, <span class="st">"mad_diff1"</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">tol =</span> <span class="fl">0.2</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">warn =</span> <span class="cn">TRUE</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments" class="level4">
 <h4 class="anchored" data-anchor-id="arguments">Arguments</h4>
@@ -598,50 +478,176 @@ Note
 </section>
 <section id="examples" class="level4">
 <h4 class="anchored" data-anchor-id="examples">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># second-difference precision of the closure (one group), with the checks</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># per closure</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(<span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>), <span class="st">"closures"</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Allan deviation on the flagged window</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">method =</span> <span class="st">"allan"</span>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># two closures logged every 10 s with very different slopes: the median</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># second-difference precision recovers the noise (1 ppb); the superseded</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># whole-record first-difference MAD counts the slope difference as noise</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>t0 <span class="ot">&lt;-</span> <span class="fu">as.POSIXct</span>(<span class="st">"2024-06-01"</span>, <span class="at">tz =</span> <span class="st">"UTC"</span>)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>two <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">UniqueID =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"slow"</span>, <span class="st">"fast"</span>), <span class="at">each =</span> <span class="dv">60</span>), <span class="at">flag =</span> <span class="dv">1</span>,</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                  <span class="at">POSIX.time =</span> t0 <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">119</span>),</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>                  <span class="at">CH4dry_ppb =</span> <span class="dv">2000</span> <span class="sc">+</span> <span class="fu">c</span>(<span class="dv">0</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>), <span class="dv">10</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>)) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">120</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(two, <span class="st">"CH4dry_ppb"</span>)<span class="sc">$</span>prec</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(two, <span class="st">"CH4dry_ppb"</span>, <span class="at">method =</span> <span class="st">"mad_diff1"</span>)<span class="sc">$</span>prec</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># second-difference precision of the closure (one group), with the checks</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># per closure</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(<span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>), <span class="st">"closures"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Allan deviation on the flagged window</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">method =</span> <span class="st">"allan"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># two closures logged every 10 s with very different slopes: the median</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># second-difference precision recovers the noise (1 ppb); the superseded</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># whole-record first-difference MAD counts the slope difference as noise</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>t0 <span class="ot">&lt;-</span> <span class="fu">as.POSIXct</span>(<span class="st">"2024-06-01"</span>, <span class="at">tz =</span> <span class="st">"UTC"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>two <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">UniqueID =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"slow"</span>, <span class="st">"fast"</span>), <span class="at">each =</span> <span class="dv">60</span>), <span class="at">flag =</span> <span class="dv">1</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                  <span class="at">POSIX.time =</span> t0 <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">119</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                  <span class="at">CH4dry_ppb =</span> <span class="dv">2000</span> <span class="sc">+</span> <span class="fu">c</span>(<span class="dv">0</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>), <span class="dv">10</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span><span class="dv">60</span>)) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">120</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(two, <span class="st">"CH4dry_ppb"</span>)<span class="sc">$</span>prec</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(two, <span class="st">"CH4dry_ppb"</span>, <span class="at">method =</span> <span class="st">"mad_diff1"</span>)<span class="sc">$</span>prec</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="references" class="level4">
-<h4 class="anchored" data-anchor-id="references">References</h4>
-<p>Gasser, T., Sroka, L., &amp; Jennen-Steinmetz, C. (1986). Residual variance and residual pattern in nonlinear regression. <em>Biometrika</em>, 73(3), 625-633. <a href="https://doi.org/10.1093/biomet/73.3.625">doi:10.1093/biomet/73.3.625</a></p>
-<p>Riley, W. J. (2008). Handbook of Frequency Stability Analysis. NIST Special Publication 1065. National Institute of Standards and Technology. <a href="https://doi.org/10.6028/NIST.SP.1065">doi:10.6028/NIST.SP.1065</a></p>
-<p>Stoehr, F., White, R., Smith, M., et al.&nbsp;(2008). DER_SNR: a simple and general spectroscopic signal-to-noise measurement algorithm. In R. W. Argyle, P. S. Bunclark, &amp; J. R. Lewis (Eds.), <em>Astronomical Data Analysis Software and Systems XVII</em>, ASP Conference Series 394, 505.</p>
+<section id="usage-tips" class="level4">
+<h4 class="anchored" data-anchor-id="usage-tips">Usage tips</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Precision of a group of closures (median of the per-closure values)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># One value per field day, campaign or analyzer (any column of the data frame)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">by =</span> <span class="st">"DATE"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The per-closure values</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(<span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>), <span class="st">"closures"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 </section>
-<section id="flux.class" class="level3">
-<h3 class="anchored" data-anchor-id="flux.class"><code>flux.class</code></h3>
-<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/flux.class.R" target="_blank">View the <code>flux.class</code> source code on GitHub</a></p>
+<section id="spec.at.interval" class="level3">
+<h3 class="anchored" data-anchor-id="spec.at.interval"><code>spec.at.interval</code> for the datasheet precision at another logging interval</h3>
+<p>Manufacturers quote precision at 1 s. If each value of a record logged every Δt seconds is the average of the readings over that interval, white noise is averaged down by <span class="math inline">\(\sqrt{\Delta t}\)</span>. To compare the precision of such a record with the datasheet, use <code>spec.at.interval</code>, which divides the datasheet value by <span class="math inline">\(\sqrt{\Delta t}\)</span>. Logging every 5 s does not by itself mean averaging over 5 s: check the acquisition settings.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/spec.at.interval.R" target="_blank">View the <code>spec.at.interval</code> source code on GitHub</a></p>
 <section id="usage-1" class="level4">
 <h4 class="anchored" data-anchor-id="usage-1">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.class</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  flux.result,</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">prec =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">t =</span> <span class="cn">NULL</span>,</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">flux.col =</span> <span class="st">"best.flux"</span>,</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">reg.conf =</span> <span class="fl">0.95</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">spec.at.interval</span>(spec_1s, dt_s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments-1" class="level4">
 <h4 class="anchored" data-anchor-id="arguments-1">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 87%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>spec_1s</code></td>
+<td>numerical; datasheet precision at 1 s (same units as the gas).</td>
+</tr>
+<tr class="even">
+<td><code>dt_s</code></td>
+<td>numerical; logging interval in seconds (e.g.&nbsp;the <code>dt_s</code> column returned by <code>empirical.prec</code>).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples-1" class="level4">
+<h4 class="anchored" data-anchor-id="examples-1">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">spec.at.interval</span>(<span class="fl">0.9</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="closure.time" class="level3">
+<h3 class="anchored" data-anchor-id="closure.time"><code>closure.time</code> for the closure duration</h3>
+<p>The time <span class="math inline">\(t\)</span> of the MDF is the closure duration in seconds: the span of the window of observation plus one logging interval. It is not the number of observations, which equals the duration only when the analyzer logs every second.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/closure.time.R" target="_blank">View the <code>closure.time</code> source code on GitHub</a></p>
+<section id="usage-2" class="level4">
+<h4 class="anchored" data-anchor-id="usage-2">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(Etime)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-2" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-2">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 89%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Etime</code></td>
+<td>numerical vector; elapsed time (seconds) of the observations retained for one measurement (<code>flag == 1</code>).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-1" class="level4">
+<h4 class="anchored" data-anchor-id="details-1">Details</h4>
+<p>Each observation stands for one logging interval, so a window of <span class="math inline">\(n\)</span> equally spaced observations covers <span class="math inline">\(n \cdot \Delta t\)</span> seconds. At 1 Hz this equals the earlier convention <code>max(Etime) + 1</code>; at coarser intervals that convention under-counted the closure by <span class="math inline">\(\Delta t - 1\)</span> seconds (4 s at 5 s logging, 9 s at 10 s). The duration is never the number of observations (<code>nb.obs</code>); the two coincide only at 1 Hz.</p>
+<p>The logging interval is the median of the positive time steps, so duplicate timestamps and isolated gaps do not change it. With fewer than two distinct timestamps the interval defaults to 1 s.</p>
+</section>
+<section id="examples-2" class="level4">
+<h4 class="anchored" data-anchor-id="examples-2">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">179</span>)              <span class="co"># 180 s at 1 Hz</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">175</span>, <span class="at">by =</span> <span class="dv">5</span>)) <span class="co"># 180 s at 5 s logging</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="flux.class" class="level3">
+<h3 class="anchored" data-anchor-id="flux.class"><code>flux.class</code> for detection classes</h3>
+<p>The function <code>flux.class</code> computes the MDF of each flux from the precision, the closure duration and a multiplier <span class="math inline">\(z\)</span>:</p>
+<p><span class="math display">\[\mathbf{Eqn~16}~~~~~~MDF = \frac{z~\sigma}{t}~\times~flux.term\]</span></p>
+<p>Where <span class="math inline">\(\sigma\)</span> is the precision (by default the group precision from <code>empirical.prec</code>), <span class="math inline">\(t\)</span> is the closure duration in seconds, the <a href="./goFlux.html#eq-flux.term">flux.term</a> converts the concentration slope into a flux, and <span class="math inline">\(z\)</span> is the standard-normal critical value for the confidence level <code>conf</code> (1.96 for <code>conf = 0.95</code>; <span class="math inline">\(z = 1\)</span> when <code>conf = NULL</code>). The value 1.96 is a benchmark multiplier for the precision of single readings, not a calibrated 95% test of a fitted flux <span class="citation" data-cites="christiansen2015 wassmann2018 parkin2012">(<a href="#ref-christiansen2015" role="doc-biblioref">Christiansen et al., 2015</a>; <a href="#ref-parkin2012" role="doc-biblioref">Parkin et al., 2012</a>; <a href="#ref-wassmann2018" role="doc-biblioref">Wassmann et al., 2018</a>)</span>.</p>
+<p>The MDF is a magnitude, so it applies to emission and uptake alike. Each flux is classified by comparing its absolute value with its MDF:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>emission</td>
+<td>flux ≥ MDF</td>
+</tr>
+<tr class="even">
+<td>uptake</td>
+<td>flux ≤ −MDF</td>
+</tr>
+<tr class="odd">
+<td>below MDF</td>
+<td>|flux| &lt; MDF</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing is removed or modified. A flux below the MDF cannot be distinguished from zero, but it is not zero: it keeps its sign and value, and should be kept in means and budgets.</p>
+<p>With <code>dataframe</code>, <code>flux.class</code> also returns a second test: the confidence interval of the slope of a straight line through the readings (<code>det.reg.half</code>, <code>det.reg.class</code>), and the lag-1 autocorrelation of that line’s residuals (<code>det.reg.ac1</code>) <span class="citation" data-cites="cowan2025">(<a href="#ref-cowan2025" role="doc-biblioref">Cowan et al., 2025</a>)</span>. The interval narrows with the number of observations, so it detects smaller fluxes than the MDF. It assumes independent residuals, and positive autocorrelation means the interval is too narrow.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>The precision also shapes the HM fit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The precision given to <code>goFlux</code> sets kappa-max (<a href="./goFlux.html#eq-k.max">equation 2</a>), and so the curvature allowed to the HM model. To use the empirical precision for the fit as well as the MDF, write it into the <code>*_prec</code> column before running <code>goFlux</code>, as shown below.</p>
+</div>
+</div>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/flux.class.R" target="_blank">View the <code>flux.class</code> source code on GitHub</a></p>
+<section id="usage-3" class="level4">
+<h4 class="anchored" data-anchor-id="usage-3">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.class</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  flux.result,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">prec =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">t =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">flux.col =</span> <span class="st">"best.flux"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">reg.conf =</span> <span class="fl">0.95</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-3" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-3">Arguments</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 15%">
@@ -693,8 +699,8 @@ Note
 </tbody>
 </table>
 </section>
-<section id="details-1" class="level4">
-<h4 class="anchored" data-anchor-id="details-1">Details</h4>
+<section id="details-2" class="level4">
+<h4 class="anchored" data-anchor-id="details-2">Details</h4>
 <p>The MDF of each row is <span class="math inline">\(MDF = z \cdot prec / t \cdot flux.term\)</span> (<code>MDF</code>), with <code>t</code> the closure duration in seconds (span of the window plus one logging interval), never <code>nb.obs</code>. The precision is, in order:</p>
 <ul>
 <li><code>prec</code> , when given (a datasheet value, a bench sigma, a sigma computed elsewhere);</li>
@@ -707,106 +713,44 @@ Note
 <p>The precision given to <code>goFlux</code> (<code>prec</code> or the <code>*_prec</code> columns) also sets kappa-max and so the curvature allowed to the HM model and the model choice of <code>best.flux</code>. <code>flux.class()</code> only reclassifies the fluxes it is given; to see the effect of a precision on the fluxes themselves, refit with that precision.</p>
 <p>Neither the precision nor the MDF covers instrument drift or leaks, which look like a flux; see <code>qc.flags</code> (<code>leak.rate</code>, <code>blank.slope</code>).</p>
 </section>
-<section id="examples-1" class="level4">
-<h4 class="anchored" data-anchor-id="examples-1">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># empirical (second-difference) precision of the closures, z = 1.96</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>CH4_det <span class="ot">&lt;-</span> <span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>,</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">conf =</span> <span class="fl">0.95</span>)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>CH4_det[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"det.prec"</span>, <span class="st">"det.t"</span>, <span class="st">"det.MDF"</span>, <span class="st">"det.class"</span>)]</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># a precision computed elsewhere</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>, <span class="at">prec =</span> <span class="fl">1.2</span>)<span class="sc">$</span>det.MDF</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="references-1" class="level4">
-<h4 class="anchored" data-anchor-id="references-1">References</h4>
-<p>Christiansen, J. R., Outhwaite, J., &amp; Smukler, S. M. (2015). Comparison of CO<sub>2</sub>, CH<sub>4</sub> and N<sub>2</sub>O soil-atmosphere exchange measured in static chambers with cavity ring-down spectroscopy and gas chromatography. <em>Agricultural and Forest Meteorology</em>, 211-212, 48-57. <a href="https://doi.org/10.1016/j.agrformet.2015.06.004">doi:10.1016/j.agrformet.2015.06.004</a></p>
-<p>Cowan, N., Levy, P., Tigli, M., Toteva, G., &amp; Drewer, J. (2025). Characterisation of analytical uncertainty in chamber soil flux measurements. <em>European Journal of Soil Science</em>, 76(2), e70104. <a href="https://doi.org/10.1111/ejss.70104">doi:10.1111/ejss.70104</a></p>
-<p>Wassmann, R., Alberto, M. C., Tirol-Padre, A., Hoang, N. T., Romasanta, R., Centeno, C. A., &amp; Sander, B. O. (2018). Increasing sensitivity of methane emission measurements in rice through deployment of ‘closed chambers’ at nighttime. <em>PLoS ONE</em>, 13(2), e0191352. <a href="https://doi.org/10.1371/journal.pone.0191352">doi:10.1371/journal.pone.0191352</a></p>
-</section>
-</section>
-<section id="closure.time" class="level3">
-<h3 class="anchored" data-anchor-id="closure.time"><code>closure.time</code></h3>
-<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/closure.time.R" target="_blank">View the <code>closure.time</code> source code on GitHub</a></p>
-<section id="usage-2" class="level4">
-<h4 class="anchored" data-anchor-id="usage-2">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(Etime)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="arguments-2" class="level4">
-<h4 class="anchored" data-anchor-id="arguments-2">Arguments</h4>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 10%">
-<col style="width: 89%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Argument</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>Etime</code></td>
-<td>numerical vector; elapsed time (seconds) of the observations retained for one measurement (<code>flag == 1</code>).</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="details-2" class="level4">
-<h4 class="anchored" data-anchor-id="details-2">Details</h4>
-<p>Each observation stands for one logging interval, so a window of <span class="math inline">\(n\)</span> equally spaced observations covers <span class="math inline">\(n \cdot \Delta t\)</span> seconds. At 1 Hz this equals the earlier convention <code>max(Etime) + 1</code>; at coarser intervals that convention under-counted the closure by <span class="math inline">\(\Delta t - 1\)</span> seconds (4 s at 5 s logging, 9 s at 10 s). The duration is never the number of observations (<code>nb.obs</code>); the two coincide only at 1 Hz.</p>
-<p>The logging interval is the median of the positive time steps, so duplicate timestamps and isolated gaps do not change it. With fewer than two distinct timestamps the interval defaults to 1 s.</p>
-</section>
-<section id="examples-2" class="level4">
-<h4 class="anchored" data-anchor-id="examples-2">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">179</span>)              <span class="co"># 180 s at 1 Hz</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">closure.time</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">175</span>, <span class="at">by =</span> <span class="dv">5</span>)) <span class="co"># 180 s at 5 s logging</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-</section>
-<section id="spec.at.interval" class="level3">
-<h3 class="anchored" data-anchor-id="spec.at.interval"><code>spec.at.interval</code></h3>
-<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/spec.at.interval.R" target="_blank">View the <code>spec.at.interval</code> source code on GitHub</a></p>
-<section id="usage-3" class="level4">
-<h4 class="anchored" data-anchor-id="usage-3">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">spec.at.interval</span>(spec_1s, dt_s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="arguments-3" class="level4">
-<h4 class="anchored" data-anchor-id="arguments-3">Arguments</h4>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 12%">
-<col style="width: 87%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Argument</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>spec_1s</code></td>
-<td>numerical; datasheet precision at 1 s (same units as the gas).</td>
-</tr>
-<tr class="even">
-<td><code>dt_s</code></td>
-<td>numerical; logging interval in seconds (e.g.&nbsp;the <code>dt_s</code> column returned by <code>empirical.prec</code>).</td>
-</tr>
-</tbody>
-</table>
-</section>
 <section id="examples-3" class="level4">
 <h4 class="anchored" data-anchor-id="examples-3">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">spec.at.interval</span>(<span class="fl">0.9</span>, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># empirical (second-difference) precision of the closures, z = 1.96</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>CH4_det <span class="ot">&lt;-</span> <span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">conf =</span> <span class="fl">0.95</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>CH4_det[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"det.prec"</span>, <span class="st">"det.t"</span>, <span class="st">"det.MDF"</span>, <span class="st">"det.class"</span>)]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># a precision computed elsewhere</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>, <span class="at">prec =</span> <span class="fl">1.2</span>)<span class="sc">$</span>det.MDF</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="usage-tips-1" class="level4">
+<h4 class="anchored" data-anchor-id="usage-tips-1">Usage tips</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimate the precision and use it for the fit and the MDF</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">empirical.prec</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)<span class="sc">$</span>prec</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>manID.UGGA<span class="sc">$</span>CH4_prec <span class="ot">&lt;-</span> sigma</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>CH4_flux <span class="ot">&lt;-</span> <span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>, <span class="at">conf =</span> <span class="fl">0.95</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(CH4_flux)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Classify each flux: emission, uptake or below MDF</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>CH4_det <span class="ot">&lt;-</span> <span class="fu">flux.class</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                      <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>, <span class="at">prec =</span> sigma, <span class="at">conf =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To run these steps and the <a href="./qualityflags.html">quality flags</a> in one call, use <a href="./qualityflags.html#process.fluxes"><code>process.fluxes</code></a>.</p>
+</section>
+<section id="reporting" class="level4">
+<h4 class="anchored" data-anchor-id="reporting">Reporting</h4>
+<p>State the precision estimator, the multiplier and the closure duration, e.g.&nbsp;“MDF = 1.96 σ / t × flux.term, with σ = 2.2 ppb (median of the second-difference precision of 14 closures, 1 s logging) and t = 300 s”.</p>
 </section>
 </section>
 <section id="flux.asinh" class="level3">
-<h3 class="anchored" data-anchor-id="flux.asinh"><code>flux.asinh</code></h3>
+<h3 class="anchored" data-anchor-id="flux.asinh"><code>flux.asinh</code> for transforming fluxes that include zeros and uptake</h3>
+<p>A log transformation drops every zero and negative flux. The function <code>flux.asinh</code> returns the inverse hyperbolic sine of the fluxes divided by a scale <span class="math inline">\(s\)</span> <span class="citation" data-cites="bellemare2020">(<a href="#ref-bellemare2020" role="doc-biblioref">Bellemare &amp; Wichman, 2020</a>)</span>. It is linear for |flux| below about <span class="math inline">\(s\)</span> and logarithmic above, so zeros and uptake are kept. Use one typical MDF, shared by all the groups compared, as <span class="math inline">\(s\)</span>. Use the transformed values to test the typical flux, and report means and differences from the untransformed fluxes.</p>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/flux.asinh.R" target="_blank">View the <code>flux.asinh</code> source code on GitHub</a></p>
 <section id="usage-4" class="level4">
 <h4 class="anchored" data-anchor-id="usage-4">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.asinh</span>(flux, scale, <span class="at">inverse =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.asinh</span>(flux, scale, <span class="at">inverse =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments-4" class="level4">
 <h4 class="anchored" data-anchor-id="arguments-4">Arguments</h4>
@@ -844,23 +788,36 @@ Note
 </section>
 <section id="examples-4" class="level4">
 <h4 class="anchored" data-anchor-id="examples-4">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>flux <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.05</span>, <span class="dv">0</span>, <span class="fl">0.02</span>, <span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">flux.asinh</span>(flux, <span class="at">scale =</span> <span class="fl">0.08</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>y</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.asinh</span>(y, <span class="at">scale =</span> <span class="fl">0.08</span>, <span class="at">inverse =</span> <span class="cn">TRUE</span>)  <span class="co"># recovers flux</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="references-2" class="level4">
-<h4 class="anchored" data-anchor-id="references-2">References</h4>
-<p>Bellemare, M. F., &amp; Wichman, C. J. (2020). Elasticities and the inverse hyperbolic sine transformation. <em>Oxford Bulletin of Economics and Statistics</em>, 82(1), 50-61. <a href="https://doi.org/10.1111/obes.12325">doi:10.1111/obes.12325</a></p>
-<p>Burbidge, J. B., Magee, L., &amp; Robb, A. L. (1988). Alternative transformations to handle extreme values of the dependent variable. <em>Journal of the American Statistical Association</em>, 83(401), 123-127. <a href="https://doi.org/10.1080/01621459.1988.10478575">doi:10.1080/01621459.1988.10478575</a></p>
-<p>Lupton, R. H., Gunn, J. E., &amp; Szalay, A. S. (1999). A modified magnitude system that produces well-behaved magnitudes, colors, and errors even for low signal-to-noise ratio measurements. <em>The Astronomical Journal</em>, 118, 1406-1410. <a href="https://doi.org/10.1086/301004">doi:10.1086/301004</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>flux <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.05</span>, <span class="dv">0</span>, <span class="fl">0.02</span>, <span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">flux.asinh</span>(flux, <span class="at">scale =</span> <span class="fl">0.08</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>y</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.asinh</span>(y, <span class="at">scale =</span> <span class="fl">0.08</span>, <span class="at">inverse =</span> <span class="cn">TRUE</span>)  <span class="co"># recovers flux</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
 
 
 </section>
 </section>
-</section>
 
-</main> <!-- /main -->
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bellemare2020" class="csl-entry" role="listitem">
+Bellemare, Marc F., &amp; Wichman, Casey J. (2020). Elasticities and the inverse hyperbolic sine transformation. <em>Oxford Bulletin of Economics and Statistics</em>, <em>82</em>(1), 50–61. <a href="https://doi.org/10.1111/obes.12325">https://doi.org/10.1111/obes.12325</a>
+</div>
+<div id="ref-christiansen2015" class="csl-entry" role="listitem">
+Christiansen, Jesper Riis, Outhwaite, Josh, &amp; Smukler, Sean M. (2015). Comparison of CO2, CH4 and N2O soil-atmosphere exchange measured in static chambers with cavity ring-down spectroscopy and gas chromatography. <em>Agricultural and Forest Meteorology</em>, <em>211-212</em>, 48–57. <a href="https://doi.org/10.1016/j.agrformet.2015.06.004">https://doi.org/10.1016/j.agrformet.2015.06.004</a>
+</div>
+<div id="ref-cowan2025" class="csl-entry" role="listitem">
+Cowan, Nicholas, Levy, Peter, Tigli, Mattia, Toteva, Galina, &amp; Drewer, Julia. (2025). Characterisation of analytical uncertainty in chamber soil flux measurements. <em>European Journal of Soil Science</em>, <em>76</em>, e70104. <a href="https://doi.org/10.1111/ejss.70104">https://doi.org/10.1111/ejss.70104</a>
+</div>
+<div id="ref-parkin2012" class="csl-entry" role="listitem">
+Parkin, Timothy B., Venterea, Rodney T., &amp; Hargreaves, Sarah K. (2012). Calculating the detection limits of chamber-based soil greenhouse gas flux measurements. <em>Journal of Environmental Quality</em>, <em>41</em>(3), 705–715. <a href="https://doi.org/10.2134/jeq2011.0394">https://doi.org/10.2134/jeq2011.0394</a>
+</div>
+<div id="ref-riley2008" class="csl-entry" role="listitem">
+Riley, William J. (2008). <em>Handbook of frequency stability analysis</em> (NIST Special Publication 1065). National Institute of Standards; Technology. <a href="https://doi.org/10.6028/NIST.SP.1065">https://doi.org/10.6028/NIST.SP.1065</a>
+</div>
+<div id="ref-wassmann2018" class="csl-entry" role="listitem">
+Wassmann, Reiner, Alberto, Ma Carmelita, Tirol-Padre, Agnes, Hoang, Trang Nguyen, Romasanta, Ryan, Centeno, Caesar Arloo, &amp; Sander, Bjoern Ole. (2018). Increasing sensitivity of methane emission measurements in rice through deployment of ’closed chambers’ at nighttime. <em>PLoS ONE</em>, <em>13</em>(2), e0191352. <a href="https://doi.org/10.1371/journal.pone.0191352">https://doi.org/10.1371/journal.pone.0191352</a>
+</div>
+</div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1268,8 +1225,8 @@ Note
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./tutorial.html" class="pagination-link" aria-label="Tutorial">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Tutorial</span>
+      <a href="./bestflux.html" class="pagination-link" aria-label="best.flux">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">best.flux</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

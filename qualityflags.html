@@ -141,6 +141,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="custom.scss">
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar docked quarto-light">
@@ -234,14 +235,8 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./tutorial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorial</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./precision.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Precision and MDF</span></a>
+ <span class="menu-text">Precision and detection</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -290,23 +285,33 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#drift-is-not-a-flag" id="toc-drift-is-not-a-flag" class="nav-link active" data-scroll-target="#drift-is-not-a-flag">Drift is not a flag</a></li>
-  <li><a href="#the-co2-tracer" id="toc-the-co2-tracer" class="nav-link" data-scroll-target="#the-co2-tracer">The CO<sub>2</sub> tracer</a></li>
-  <li><a href="#function-reference" id="toc-function-reference" class="nav-link" data-scroll-target="#function-reference">Function reference</a>
+  <li><a href="#qc.flags" id="toc-qc.flags" class="nav-link active" data-scroll-target="#qc.flags"><code>qc.flags</code> for quality flags</a>
   <ul>
-  <li><a href="#qc.flags" id="toc-qc.flags" class="nav-link" data-scroll-target="#qc.flags"><code>qc.flags</code></a>
-  <ul class="collapse">
   <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
   <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
   <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
   <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  <li><a href="#usage-tips" id="toc-usage-tips" class="nav-link" data-scroll-target="#usage-tips">Usage tips</a></li>
   </ul></li>
-  <li><a href="#co2.tracer" id="toc-co2.tracer" class="nav-link" data-scroll-target="#co2.tracer"><code>co2.tracer</code></a>
-  <ul class="collapse">
+  <li><a href="#co2.tracer" id="toc-co2.tracer" class="nav-link" data-scroll-target="#co2.tracer"><code>co2.tracer</code> for checking that a chamber was sealed</a>
+  <ul>
   <li><a href="#usage-1" id="toc-usage-1" class="nav-link" data-scroll-target="#usage-1">Usage</a></li>
   <li><a href="#arguments-1" id="toc-arguments-1" class="nav-link" data-scroll-target="#arguments-1">Arguments</a></li>
   <li><a href="#examples-1" id="toc-examples-1" class="nav-link" data-scroll-target="#examples-1">Examples</a></li>
+  <li><a href="#usage-tips-1" id="toc-usage-tips-1" class="nav-link" data-scroll-target="#usage-tips-1">Usage tips</a></li>
   </ul></li>
+  <li><a href="#process.fluxes" id="toc-process.fluxes" class="nav-link" data-scroll-target="#process.fluxes"><code>process.fluxes</code> for all steps in one call</a>
+  <ul>
+  <li><a href="#usage-2" id="toc-usage-2" class="nav-link" data-scroll-target="#usage-2">Usage</a></li>
+  <li><a href="#arguments-2" id="toc-arguments-2" class="nav-link" data-scroll-target="#arguments-2">Arguments</a></li>
+  <li><a href="#details-1" id="toc-details-1" class="nav-link" data-scroll-target="#details-1">Details</a></li>
+  <li><a href="#examples-2" id="toc-examples-2" class="nav-link" data-scroll-target="#examples-2">Examples</a></li>
+  </ul></li>
+  <li><a href="#write.outputs" id="toc-write.outputs" class="nav-link" data-scroll-target="#write.outputs"><code>write.outputs</code> for saving the results of process.fluxes</a>
+  <ul>
+  <li><a href="#usage-3" id="toc-usage-3" class="nav-link" data-scroll-target="#usage-3">Usage</a></li>
+  <li><a href="#arguments-3" id="toc-arguments-3" class="nav-link" data-scroll-target="#arguments-3">Arguments</a></li>
+  <li><a href="#examples-3" id="toc-examples-3" class="nav-link" data-scroll-target="#examples-3">Examples</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -317,7 +322,6 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Quality flags after best.flux</h1>
-<p class="subtitle lead">Independent, toggleable checks appended to the flux table</p>
 </div>
 
 
@@ -334,102 +338,108 @@ window.Quarto = {
 </header>
 
 
-<p><code>best.flux()</code> selects the flux estimate and flags the fit (<a href="./bestflux.html#criteria-for-flux-estimate-selection-and-flagging">criteria</a>). <code>qc.flags()</code> adds a second layer of checks on the physics of the measurement itself. It never modifies or removes anything: each check is a new logical column (<code>TRUE</code> = the check fired, <code>NA</code> = could not be evaluated) and <code>qc.any</code> says whether any did. Filter on them downstream as you see fit.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(goFlux)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>CH4_qc <span class="ot">&lt;-</span> <span class="fu">qc.flags</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>CH4_qc[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"qc.c0"</span>, <span class="st">"qc.convex"</span>, <span class="st">"qc.min.obs"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>           <span class="st">"qc.ambient"</span>, <span class="st">"qc.clock"</span>, <span class="st">"qc.noisy"</span>, <span class="st">"qc.any"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<p>The function <code>best.flux</code> selects the flux estimate and flags the fit (<a href="./bestflux.html#criteria-for-flux-estimate-selection-and-flagging">criteria</a>). The functions on this page add a second layer of checks on the measurement itself, and run the whole chain in one call.</p>
+<section id="qc.flags" class="level3">
+<h3 class="anchored" data-anchor-id="qc.flags"><code>qc.flags</code> for quality flags</h3>
+<p>The function <code>qc.flags</code> never modifies or removes anything. Each check is a new logical column (<code>TRUE</code> = the check fired, <code>NA</code> = it could not be evaluated), and <code>qc.any</code> says whether any did. Flagged closures should be reviewed against their plot and the field notes.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>column</th>
-<th>fires when</th>
-<th>argument</th>
+<th>Column</th>
+<th>Fires when</th>
+<th>Argument</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>qc.c0</code></td>
-<td>the starting concentration <code>C0</code> exceeds <code>c0.mult</code> × the median <code>C0</code> of its group (<code>by</code>): the chamber was not at ambient at closure</td>
-<td><code>c0.mult = 1.5</code>, <code>by = NULL</code></td>
+<td>the starting concentration exceeds <code>c0.mult</code> × the median of its group: the chamber was not at ambient at closure</td>
+<td><code>c0.mult = 1.5</code>, <code>by</code></td>
 </tr>
 <tr class="even">
 <td><code>qc.convex</code></td>
-<td>the Hutchinson-Mosier curvature is convex (<code>HM.k &lt; 0</code>, accelerating change): a leak, a disturbance or a late seal; only possible when <code>goFlux()</code> was run with <code>k.min &lt; 0</code></td>
-<td>–</td>
+<td>the concentration accelerates (quadratic term with the sign of the slope): a leak, a disturbance or a late seal</td>
+<td><code>convex.p = 0.05</code></td>
 </tr>
 <tr class="odd">
 <td><code>qc.min.obs</code></td>
-<td><code>nb.obs</code> is below <code>min.obs</code></td>
+<td>the number of observations is below <code>min.obs</code></td>
 <td><code>min.obs = 60</code></td>
 </tr>
 <tr class="even">
-<td><code>qc.ambient</code></td>
-<td>at the moment of sealing, the headspace already differs from ambient: the median of the first <code>ambient.secs</code> seconds after the recorded closure start (<code>seal.time</code>) differs from the median of the <code>ambient.pre</code> seconds before it by more than <code>ambient.sigma</code> × max(group σ, MAD of the pre-closure record) (needs <code>dataframe</code>)</td>
-<td><code>ambient.sigma = 3</code>, <code>ambient.secs = 10</code>, <code>ambient.pre = 60</code>, <code>seal.time = NULL</code> (<code>cham.close</code> if present, else <code>start.time</code>)</td>
+<td><code>qc.min.secs</code></td>
+<td>the closure is shorter than <code>min.secs</code> seconds</td>
+<td><code>min.secs = NULL</code></td>
 </tr>
 <tr class="odd">
-<td><code>qc.clock</code></td>
-<td>the fitting window starts more than one logging interval before the recorded start: field and analyzer clocks disagree, so <code>qc.ambient</code> is not evaluated (<code>NA</code>)</td>
-<td>–</td>
+<td><code>qc.ambient</code></td>
+<td>at sealing, the headspace already differs from the air before the chamber was placed</td>
+<td><code>ambient.sigma = 3</code></td>
 </tr>
 <tr class="even">
-<td><code>qc.noisy</code></td>
-<td>the closure’s own second-difference precision exceeds <code>noisy.mult</code> × its group’s precision (median over closures) from <a href="./precision.html"><code>empirical.prec()</code></a>: a disturbed measurement (needs <code>dataframe</code>)</td>
-<td><code>noisy.mult = 1.5</code></td>
+<td><code>qc.clock</code></td>
+<td>the window starts before the recorded start: field and analyzer clocks disagree</td>
+<td>–</td>
 </tr>
 <tr class="odd">
+<td><code>qc.noisy</code></td>
+<td>the closure’s own precision exceeds <code>noisy.mult</code> × its group’s precision (<a href="./precision.html#empirical.prec"><code>empirical.prec</code></a>)</td>
+<td><code>noisy.mult = 1.5</code></td>
+</tr>
+<tr class="even">
 <td><code>qc.leak</code></td>
-<td>the apparent flux a leak could produce (<code>leak.rate</code> × the concentration range of the closure × <code>flux.term</code>, or <code>|blank.slope|</code> × <code>flux.term</code>) reaches the MDF of the row (<code>det.MDF</code> from <code>flux.class()</code>, else <code>MDF</code>): the flux cannot be separated from leakage or drift. Skipped unless a measured rate or blank slope is given</td>
-<td><code>leak.rate = NULL</code>, <code>blank.slope = NULL</code></td>
+<td>the apparent flux of a measured leak rate or blank closure reaches the MDF</td>
+<td><code>leak.rate</code>, <code>blank.slope</code></td>
 </tr>
 </tbody>
 </table>
-<p>The ambient check is made at sealing, not at the start of the fitting window: the window follows the dead band and may legitimately be enriched already. <code>seal.time</code> must be the recorded start: <code>start.time</code> after <code>click.peak2()</code>, <code>cham.close</code> after <code>crop.meas()</code> or <code>windows.from.table()</code> (whose <code>start.time</code> has been moved to the window start); never <code>start.time_corr</code>. By default <code>cham.close</code> is used when present. The pre-closure trend is reported (<code>qc.ambient.drift</code>) but never raises the flag: air outside a sealed chamber cannot bias its slope.</p>
-<p>Every check is a toggle: set its argument to <code>NULL</code> to skip it, and the two that need the concentration data are skipped when <code>dataframe</code> is absent. The helper values behind the flags (<code>qc.c0.ratio</code>, <code>qc.ambient.dev</code>, <code>qc.ambient.drift</code>, <code>qc.prec</code>, <code>qc.noisy.ratio</code>, <code>qc.leak.flux</code>) are appended too.</p>
-<section id="drift-is-not-a-flag" class="level2">
-<h2 class="anchored" data-anchor-id="drift-is-not-a-flag">Drift is not a flag</h2>
-<p>None of these checks measures instrument drift or a slow leak: both change the concentration smoothly over a closure and look like a flux, and a difference-based precision is blind to them. Make periodic blank closures on an inert surface (a sealed chamber on a plate or foil) and compare fluxes with their apparent flux (<code>blank.slope</code>); check the analyzer with reference, zero or span gases. The ambient shoulders around closures mostly reflect real ambient variability: use them as a flag only, never subtract them.</p>
-</section>
-<section id="the-co2-tracer" class="level2">
-<h2 class="anchored" data-anchor-id="the-co2-tracer">The CO<sub>2</sub> tracer</h2>
-<p>On a respiring surface (soil, tree stems, most vegetation) a sealed chamber must accumulate CO<sub>2</sub>. A CO<sub>2</sub> flux that is not clearly positive means the chamber leaked or was never sealed, whatever the CH<sub>4</sub> or N<sub>2</sub>O number says. This is a plain comparison between two <code>best.flux()</code> tables, so it is a one-liner rather than a flag:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>CO2_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CO2dry_ppm"</span>))</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>CH4_best<span class="sc">$</span>co2.tracer <span class="ot">&lt;-</span> <span class="fu">co2.tracer</span>(CO2_best, CH4_best)   <span class="co"># TRUE: CO2 best.flux &gt; 0 with LM.p.val &lt; 0.05</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Set an argument to <code>NULL</code> to skip its check. The checks that need the concentration data (<code>qc.convex</code>, <code>qc.ambient</code>, <code>qc.noisy</code>) are skipped when <code>dataframe</code> is absent.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<p>Do not use it on surfaces without respiratory CO<sub>2</sub> efflux: open water, lit foliage, dead wood.</p>
-</section>
-<section id="function-reference" class="level2">
-<h2 class="anchored" data-anchor-id="function-reference">Function reference</h2>
-<section id="qc.flags" class="level3">
-<h3 class="anchored" data-anchor-id="qc.flags"><code>qc.flags</code></h3>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Drift is not a flag
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>None of these checks detects instrument drift or a slow leak: both change the concentration smoothly over a closure and look like a flux. Make periodic blank closures on an inert surface (a sealed chamber on a plate or foil) and pass their slope as <code>blank.slope</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Code chunks under <strong>Usage</strong> sections are not part of the demonstration. They are meant to show how to use the function arguments.</p>
+</div>
+</div>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/qc.flags.R" target="_blank">View the <code>qc.flags</code> source code on GitHub</a></p>
 <section id="usage" class="level4">
 <h4 class="anchored" data-anchor-id="usage">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qc.flags</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  flux.result,</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">c0.mult =</span> <span class="fl">1.5</span>,</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">min.obs =</span> <span class="dv">60</span>,</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">min.secs =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">convex.p =</span> <span class="fl">0.05</span>,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.sigma =</span> <span class="dv">3</span>,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.secs =</span> <span class="dv">10</span>,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.pre =</span> <span class="dv">60</span>,</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">seal.time =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">noisy.mult =</span> <span class="fl">1.5</span>,</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">leak.rate =</span> <span class="cn">NULL</span>,</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">blank.slope =</span> <span class="cn">NULL</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qc.flags</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  flux.result,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">c0.mult =</span> <span class="fl">1.5</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">min.obs =</span> <span class="dv">60</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">min.secs =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">convex.p =</span> <span class="fl">0.05</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.sigma =</span> <span class="dv">3</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.secs =</span> <span class="dv">10</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">ambient.pre =</span> <span class="dv">60</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">seal.time =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">noisy.mult =</span> <span class="fl">1.5</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">leak.rate =</span> <span class="cn">NULL</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">blank.slope =</span> <span class="cn">NULL</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments" class="level4">
 <h4 class="anchored" data-anchor-id="arguments">Arguments</h4>
@@ -519,19 +529,28 @@ window.Quarto = {
 </section>
 <section id="examples" class="level4">
 <h4 class="anchored" data-anchor-id="examples">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>CH4_flux <span class="ot">&lt;-</span> <span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(CH4_flux)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>CH4_qc <span class="ot">&lt;-</span> <span class="fu">qc.flags</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>CH4_qc[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"qc.c0"</span>, <span class="st">"qc.convex"</span>, <span class="st">"qc.min.obs"</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>           <span class="st">"qc.ambient"</span>, <span class="st">"qc.ambient.dev"</span>, <span class="st">"qc.clock"</span>, <span class="st">"qc.noisy"</span>, <span class="st">"qc.any"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>CH4_flux <span class="ot">&lt;-</span> <span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(CH4_flux)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>CH4_qc <span class="ot">&lt;-</span> <span class="fu">qc.flags</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>CH4_qc[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"qc.c0"</span>, <span class="st">"qc.convex"</span>, <span class="st">"qc.min.obs"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>           <span class="st">"qc.ambient"</span>, <span class="st">"qc.ambient.dev"</span>, <span class="st">"qc.clock"</span>, <span class="st">"qc.noisy"</span>, <span class="st">"qc.any"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="usage-tips" class="level4">
+<h4 class="anchored" data-anchor-id="usage-tips">Usage tips</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>CH4_qc <span class="ot">&lt;-</span> <span class="fu">qc.flags</span>(CH4_best, <span class="at">dataframe =</span> manID.UGGA, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>CH4_qc[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"qc.c0"</span>, <span class="st">"qc.convex"</span>, <span class="st">"qc.ambient"</span>, <span class="st">"qc.any"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 </section>
 <section id="co2.tracer" class="level3">
-<h3 class="anchored" data-anchor-id="co2.tracer"><code>co2.tracer</code></h3>
+<h3 class="anchored" data-anchor-id="co2.tracer"><code>co2.tracer</code> for checking that a chamber was sealed</h3>
+<p>On a respiring surface (soil, tree stems, most vegetation), a sealed chamber must accumulate CO<sub>2</sub>. A CO<sub>2</sub> flux that is not clearly positive suggests that the chamber leaked or was never sealed, whatever the CH<sub>4</sub> or N<sub>2</sub>O flux. Do not use it on surfaces without respiratory CO<sub>2</sub> efflux: open water, lit foliage or dead wood.</p>
 <section id="usage-1" class="level4">
 <h4 class="anchored" data-anchor-id="usage-1">Usage</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">co2.tracer</span>(co2.flux.result, flux.result, <span class="at">p.val =</span> <span class="fl">0.05</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">co2.tracer</span>(co2.flux.result, flux.result, <span class="at">p.val =</span> <span class="fl">0.05</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="arguments-1" class="level4">
 <h4 class="anchored" data-anchor-id="arguments-1">Arguments</h4>
@@ -564,14 +583,151 @@ window.Quarto = {
 </section>
 <section id="examples-1" class="level4">
 <h4 class="anchored" data-anchor-id="examples-1">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>CO2_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CO2dry_ppm"</span>))</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>CH4_best<span class="sc">$</span>co2.tracer <span class="ot">&lt;-</span> <span class="fu">co2.tracer</span>(CO2_best, CH4_best)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>CH4_best[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"co2.tracer"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>CO2_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CO2dry_ppm"</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>CH4_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>CH4_best<span class="sc">$</span>co2.tracer <span class="ot">&lt;-</span> <span class="fu">co2.tracer</span>(CO2_best, CH4_best)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>CH4_best[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"co2.tracer"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
+<section id="usage-tips-1" class="level4">
+<h4 class="anchored" data-anchor-id="usage-tips-1">Usage tips</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>CO2_best <span class="ot">&lt;-</span> <span class="fu">best.flux</span>(<span class="fu">goFlux</span>(manID.UGGA, <span class="st">"CO2dry_ppm"</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>CH4_best<span class="sc">$</span>co2.tracer <span class="ot">&lt;-</span> <span class="fu">co2.tracer</span>(CO2_best, CH4_best)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="process.fluxes" class="level3">
+<h3 class="anchored" data-anchor-id="process.fluxes"><code>process.fluxes</code> for all steps in one call</h3>
+<p>The function <code>process.fluxes</code> runs <code>goFlux</code>, <code>best.flux</code>, <a href="./precision.html#flux.class"><code>flux.class</code></a> and <code>qc.flags</code> for one gas, and records every option used in a <code>settings</code> list for the methods section. A complete example is given on the <a href="./example.html#sec-detection">Examples</a> page.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/process.fluxes.R" target="_blank">View the <code>process.fluxes</code> source code on GitHub</a></p>
+<section id="usage-2" class="level4">
+<h4 class="anchored" data-anchor-id="usage-2">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">process.fluxes</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  dataframe,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">auxfile =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">prec =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">qc =</span> <span class="fu">list</span>(),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">co2.flux.result =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">best.flux.args =</span> <span class="fu">list</span>(),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-2" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-2">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dataframe</code></td>
+<td>data.frame; flagged concentration data of all measurements (output of <code>click.peak2</code>, <code>crop.meas</code>, <code>windows.from.table</code> or <code>auto.id.rise</code>), including the rows around the window (<code>flag == 0</code>) for the ambient check.</td>
+</tr>
+<tr class="even">
+<td><code>gastype</code></td>
+<td>character string; the gas to process (one per call).</td>
+</tr>
+<tr class="odd">
+<td><code>auxfile</code></td>
+<td>data.frame; optional, one row per <code>UniqueID</code>; the <code>by</code> column is taken from it when the flux table does not have it.</td>
+</tr>
+<tr class="even">
+<td><code>by</code></td>
+<td>character string; optional column defining the groups (e.g.&nbsp;analyzer x field day) of the empirical precision (<code>flux.class</code>) and of the <code>qc.c0</code> median (<code>qc.flags</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>prec, conf</code></td>
+<td>passed to <code>flux.class</code>: <code>prec = NULL</code> (default) uses the group second-difference precision of <code>empirical.prec</code>; <code>conf = NULL</code> (default) gives z = 1, <code>conf = 0.95</code> z = 1.96 (a benchmark multiplier, see <code>MDF</code>).</td>
+</tr>
+<tr class="even">
+<td><code>qc</code></td>
+<td>named list of arguments to <code>qc.flags</code> (e.g.&nbsp;<code>list(min.obs = 120, leak.rate = 1e-4)</code>), or <code>FALSE</code> to skip the flags. Default <code>list()</code>: the defaults of <code>qc.flags</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>co2.flux.result</code></td>
+<td>data.frame; optional <code>best.flux</code> output for <code>"CO2dry_ppm"</code> of the same measurements, for the <code>co2.tracer</code> column. Do not use on open water, lit foliage or dead wood.</td>
+</tr>
+<tr class="even">
+<td><code>best.flux.args</code></td>
+<td>named list of arguments to <code>best.flux</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>...</code></td>
+<td>further arguments to <code>goFlux</code> (e.g.&nbsp;<code>H2O_col</code>, <code>k.min</code>, <code>prec</code>).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-1" class="level4">
+<h4 class="anchored" data-anchor-id="details-1">Details</h4>
+<p>The precision given to <code>goFlux</code> (its <code>prec</code> argument or the <code>*_prec</code> columns) sets goFlux’s own <code>MDF</code> column and the kappa-max bound of the HM model, and so can change the fluxes; the precision used by <code>flux.class</code> (<code>det.prec</code>) only sets <code>det.MDF</code> and <code>det.class</code>. To make them the same, compute the precision first (<code>empirical.prec</code>), write it into the <code>*_prec</code> columns, and pass it as <code>prec</code> too.</p>
+</section>
+<section id="examples-2" class="level4">
+<h4 class="anchored" data-anchor-id="examples-2">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">process.fluxes</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>fluxes[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"best.flux"</span>, <span class="st">"MDF"</span>, <span class="st">"det.MDF"</span>, <span class="st">"det.class"</span>, <span class="st">"qc.any"</span>)]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(res<span class="sc">$</span>settings, <span class="at">max.level =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="write.outputs" class="level3">
+<h3 class="anchored" data-anchor-id="write.outputs"><code>write.outputs</code> for saving the results of process.fluxes</h3>
+<section id="usage-3" class="level4">
+<h4 class="anchored" data-anchor-id="usage-3">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write.outputs</span>(result, dir, <span class="at">plots =</span> <span class="cn">TRUE</span>, ...)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-3" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-3">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 88%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>result</code></td>
+<td>list; output of <code>process.fluxes</code>.</td>
+</tr>
+<tr class="even">
+<td><code>dir</code></td>
+<td>character string; output folder (created if needed).</td>
+</tr>
+<tr class="odd">
+<td><code>plots</code></td>
+<td>logical; write the plots? Default <code>TRUE</code>.</td>
+</tr>
+<tr class="even">
+<td><code>...</code></td>
+<td>further arguments to <code>flux.plot</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="examples-3" class="level4">
+<h4 class="anchored" data-anchor-id="examples-3">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(manID.UGGA)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">process.fluxes</span>(manID.UGGA, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">write.outputs</span>(res, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"goFlux_out"</span>), <span class="at">plots =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">basename</span>(out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
 </section>
 </section>
 
@@ -983,8 +1139,8 @@ window.Quarto = {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./precision.html" class="pagination-link" aria-label="Precision and MDF">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Precision and MDF</span>
+      <a href="./precision.html" class="pagination-link" aria-label="Precision and detection">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Precision and detection</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

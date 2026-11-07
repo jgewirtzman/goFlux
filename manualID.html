@@ -207,14 +207,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./tutorial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorial</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./precision.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Precision and MDF</span></a>
+ <span class="menu-text">Precision and detection</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -297,28 +291,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#sec-aux" id="toc-sec-aux" class="nav-link" data-scroll-target="#sec-aux">Additional auxiliary parameters</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#other-ways-to-set-the-observation-windows" id="toc-other-ways-to-set-the-observation-windows" class="nav-link" data-scroll-target="#other-ways-to-set-the-observation-windows">Other ways to set the observation windows</a>
+  <li><a href="#sec-other-windows" id="toc-sec-other-windows" class="nav-link" data-scroll-target="#sec-other-windows">Other ways to define the windows of observation</a>
   <ul>
-  <li><a href="#windows.from.table" id="toc-windows.from.table" class="nav-link" data-scroll-target="#windows.from.table"><code>windows.from.table</code></a>
+  <li><a href="#windows.from.table" id="toc-windows.from.table" class="nav-link" data-scroll-target="#windows.from.table"><code>windows.from.table</code> for windows from a table of start and end times</a>
   <ul class="collapse">
   <li><a href="#usage-3" id="toc-usage-3" class="nav-link" data-scroll-target="#usage-3">Usage</a></li>
   <li><a href="#arguments-3" id="toc-arguments-3" class="nav-link" data-scroll-target="#arguments-3">Arguments</a></li>
   <li><a href="#details-3" id="toc-details-3" class="nav-link" data-scroll-target="#details-3">Details</a></li>
   <li><a href="#examples-3" id="toc-examples-3" class="nav-link" data-scroll-target="#examples-3">Examples</a></li>
   </ul></li>
-  <li><a href="#auto.id.rise" id="toc-auto.id.rise" class="nav-link" data-scroll-target="#auto.id.rise"><code>auto.id.rise</code></a>
+  <li><a href="#auto.id.rise" id="toc-auto.id.rise" class="nav-link" data-scroll-target="#auto.id.rise"><code>auto.id.rise</code> for windows from the sustained CO<sub>2</sub> rise</a>
   <ul class="collapse">
   <li><a href="#usage-4" id="toc-usage-4" class="nav-link" data-scroll-target="#usage-4">Usage</a></li>
   <li><a href="#arguments-4" id="toc-arguments-4" class="nav-link" data-scroll-target="#arguments-4">Arguments</a></li>
   <li><a href="#examples-4" id="toc-examples-4" class="nav-link" data-scroll-target="#examples-4">Examples</a></li>
   </ul></li>
-  <li><a href="#find.rise" id="toc-find.rise" class="nav-link" data-scroll-target="#find.rise"><code>find.rise</code></a>
+  <li><a href="#find.rise" id="toc-find.rise" class="nav-link" data-scroll-target="#find.rise"><code>find.rise</code> for the longest sustained rise in a trace</a>
   <ul class="collapse">
   <li><a href="#usage-5" id="toc-usage-5" class="nav-link" data-scroll-target="#usage-5">Usage</a></li>
   <li><a href="#arguments-5" id="toc-arguments-5" class="nav-link" data-scroll-target="#arguments-5">Arguments</a></li>
   <li><a href="#examples-5" id="toc-examples-5" class="nav-link" data-scroll-target="#examples-5">Examples</a></li>
   </ul></li>
-  <li><a href="#find.clock.offset" id="toc-find.clock.offset" class="nav-link" data-scroll-target="#find.clock.offset"><code>find.clock.offset</code></a>
+  <li><a href="#find.clock.offset" id="toc-find.clock.offset" class="nav-link" data-scroll-target="#find.clock.offset"><code>find.clock.offset</code> for the offset between field and analyzer clocks</a>
   <ul class="collapse">
   <li><a href="#usage-6" id="toc-usage-6" class="nav-link" data-scroll-target="#usage-6">Usage</a></li>
   <li><a href="#arguments-6" id="toc-arguments-6" class="nav-link" data-scroll-target="#arguments-6">Arguments</a></li>
@@ -1097,11 +1091,11 @@ Tip
 </section>
 </section>
 </section>
-<section id="other-ways-to-set-the-observation-windows" class="level2">
-<h2 class="anchored" data-anchor-id="other-ways-to-set-the-observation-windows">Other ways to set the observation windows</h2>
-<p>Instead of clicking, the windows can come from a table of start and end times (<code>windows.from.table()</code>), or be found automatically from the sustained CO<sub>2</sub> rise after the chamber is placed (<code>auto.id.rise()</code>, built on <code>find.rise()</code>). When field-notebook times and the analyzer clock disagree by a constant offset, <code>find.clock.offset()</code> estimates it.</p>
+<section id="sec-other-windows" class="level2">
+<h2 class="anchored" data-anchor-id="sec-other-windows">Other ways to define the windows of observation</h2>
+<p>Instead of clicking, the windows of observation can come from a table of start and end times (<code>windows.from.table</code>), or be found automatically from the sustained CO<sub>2</sub> rise after chamber closure (<code>auto.id.rise</code>, built on <code>find.rise</code>). When the times of the field notes and of the instrument differ by a constant offset, <code>find.clock.offset</code> estimates it.</p>
 <section id="windows.from.table" class="level3">
-<h3 class="anchored" data-anchor-id="windows.from.table"><code>windows.from.table</code></h3>
+<h3 class="anchored" data-anchor-id="windows.from.table"><code>windows.from.table</code> for windows from a table of start and end times</h3>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/windows.from.table.R" target="_blank">View the <code>windows.from.table</code> source code on GitHub</a></p>
 <section id="usage-3" class="level4">
 <h4 class="anchored" data-anchor-id="usage-3">Usage</h4>
@@ -1156,7 +1150,7 @@ Tip
 </section>
 </section>
 <section id="auto.id.rise" class="level3">
-<h3 class="anchored" data-anchor-id="auto.id.rise"><code>auto.id.rise</code></h3>
+<h3 class="anchored" data-anchor-id="auto.id.rise"><code>auto.id.rise</code> for windows from the sustained CO<sub>2</sub> rise</h3>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/auto.id.rise.R" target="_blank">View the <code>auto.id.rise</code> source code on GitHub</a></p>
 <section id="usage-4" class="level4">
 <h4 class="anchored" data-anchor-id="usage-4">Usage</h4>
@@ -1259,7 +1253,7 @@ Tip
 </section>
 </section>
 <section id="find.rise" class="level3">
-<h3 class="anchored" data-anchor-id="find.rise"><code>find.rise</code></h3>
+<h3 class="anchored" data-anchor-id="find.rise"><code>find.rise</code> for the longest sustained rise in a trace</h3>
 <section id="usage-5" class="level4">
 <h4 class="anchored" data-anchor-id="usage-5">Usage</h4>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find.rise</span>(</span>
@@ -1336,7 +1330,7 @@ Tip
 </section>
 </section>
 <section id="find.clock.offset" class="level3">
-<h3 class="anchored" data-anchor-id="find.clock.offset"><code>find.clock.offset</code></h3>
+<h3 class="anchored" data-anchor-id="find.clock.offset"><code>find.clock.offset</code> for the offset between field and analyzer clocks</h3>
 <p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/find.clock.offset.R" target="_blank">View the <code>find.clock.offset</code> source code on GitHub</a></p>
 <section id="usage-6" class="level4">
 <h4 class="anchored" data-anchor-id="usage-6">Usage</h4>
