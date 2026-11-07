@@ -59,7 +59,7 @@ $$\mathbf{Eqn~8}~~~~~~MDF = \frac{prec}{t}~\times~flux.term$$
 
 Where the instrument precision is in the same units as the measured gas (ppm or ppb) and the measurement time is in seconds.
 
-Below the MDF, the flux estimate is considered under the detection limit, but not null. Therefore, the function will not return a 0. There will simply be a warning in the columns `quality.check`, `LM.diagnose` or `HM.diagnose` to warn of a flux estimate under the detectable limit. No best flux estimate is chosen based on MDF.
+Below the MDF, the flux estimate is considered under the detection limit, but not null. Therefore, the function will not return a 0. There will simply be a warning in the columns `quality.check`, `LM.diagnose` or `HM.diagnose` to warn of a flux estimate under the detectable limit. No best flux estimate is chosen based on MDF. To estimate the precision from the closures, state the confidence level of the MDF and classify each flux as emission, uptake or below the MDF, see [Precision and detection](precision.qmd).
 
 ### Kappa ratio
 

@@ -48,10 +48,8 @@ website:
         text: "goFlux"
       - file: bestflux.qmd
         text: "best.flux"
-      - file: tutorial.qmd
-        text: "Tutorial"
       - file: precision.qmd
-        text: "Precision and MDF"
+        text: "Precision and detection"
       - file: qualityflags.qmd
         text: "Quality flags"
       - file: flux2pdf.qmd

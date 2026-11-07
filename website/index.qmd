@@ -16,7 +16,7 @@ csl: apa-numeric-superscript-brackets.csl
 ::: {.callout-note icon="false"}
 ## This is a fork
 
-This site documents a fork of goFlux by J. Gewirtzman (<https://github.com/jgewirtzman/goFlux>) that adds empirical precision, detection classes, regression intervals and quality flags. Start with the [tutorial](tutorial.qmd). The original goFlux site is at <https://qepanna.github.io/goFlux/>.
+This site documents a fork of goFlux by J. Gewirtzman (<https://github.com/jgewirtzman/goFlux>) that adds empirical precision, detection classes, regression intervals and quality flags. See [Precision and detection](precision.qmd), [Quality flags](qualityflags.qmd) and a [worked example](example.qmd#sec-detection). The original goFlux site is at <https://qepanna.github.io/goFlux/>.
 :::
 
 ::: {.callout-warning icon="false"}

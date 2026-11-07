@@ -16,7 +16,7 @@
 > Cite the release together with the JOSS paper (see `citation("goFlux")`).
 > Install a release with
 > `remotes::install_github("jgewirtzman/goFlux@v0.5.0.9003")`. The fork's
-> website, with a [step-by-step tutorial](https://jongewirtzman.com/goFlux/tutorial.html),
+> website, with a [worked example](https://jongewirtzman.com/goFlux/example.html#sec-detection),
 > is at <https://jongewirtzman.com/goFlux/>.
 
 ### One Package to rule them all

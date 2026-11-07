@@ -1,168 +1,144 @@
 ---
-title: "Empirical precision and detection limits"
-subtitle: "Estimate the instrument precision from your own record and state the confidence level of the minimal detectable flux"
+title: "Empirical precision and detection classes"
+format:
+  html:
+    css: styles.css
 engine: knitr
+bibliography: references.bib
+csl: apa-no-initials.csl
 editor: visual
 ---
+
 ```{r}
 #| include: false
 source("scripts/autodoc.R")
 ```
 
+The [minimal detectable flux](bestflux.qmd#minimal-detectable-flux) (MDF) of `best.flux` is built on the instrument precision given at import, by default the manufacturer's specification. An analyzer in the field is often noisier than its datasheet, and sometimes quieter. The functions on this page estimate the precision from the closures themselves, compute the MDF at a stated confidence level, and classify each flux as emission, uptake or below the MDF.
 
-The [minimal detectable flux](bestflux.qmd#minimal-detectable-flux) (MDF) of `goFlux` is built on the instrument precision `prec` and the measurement time:
+### `empirical.prec` for the instrument precision {#empirical.prec}
 
-$$MDF = \frac{prec}{t} \times \frac{V \cdot P}{R \cdot T \cdot A}$$
+The function `empirical.prec` estimates the precision (1σ) of each closure from the **second differences** of the concentration inside its window of observation (rows with `flag == 1`):
 
-By default `prec` is the manufacturer's specification, given at import (e.g. `prec = c(3.5, 0.6, 45)` for the LI-7810). Field-worn analyzers are noisier than their datasheet, so an MDF built on the datasheet value is optimistic. Two things help: estimate the precision from the data, and state the multiplier applied to it.
+$$\mathbf{Eqn~15}~~~~~~\sigma_i = \frac{MAD(x_{k+1} - 2x_k + x_{k-1})}{\sqrt{6}}$$
 
-## Estimate the precision from the closures
+A straight line, i.e. the flux, cancels exactly in a second difference, while independent errors of standard deviation σ give a variance of $(1^2 + 2^2 + 1^2)\,\sigma^2 = 6\sigma^2$. The median absolute deviation (MAD, scaled by 1.4826) keeps an occasional bubble or disturbance from inflating σ. The precision of a group of closures (e.g. one analyzer on one field day) is the median of $\sigma_i$ over its closures, so a few large, curved or bubbly closures cannot set it. The estimator is a robust form of the Hadamard deviation [@riley2008].
 
-`empirical.prec()` estimates the precision (1 σ) closure by closure from the **second differences** of the concentration inside the fitted window (rows with `flag == 1`):
+Three checks are reported with σ:
 
-$$\sigma_i = \frac{MAD(x_{k+1} - 2x_k + x_{k-1})}{\sqrt{6}}$$
-
-A straight line, i.e. the flux, cancels exactly in a second difference, while independent errors of standard deviation σ give $Var = (1^2 + 2^2 + 1^2)\,\sigma^2 = 6\sigma^2$. MAD is the median absolute deviation scaled by 1.4826 (`stats::mad` applies it by default; do not multiply twice); 1.4826 is the Gaussian consistency factor, not a confidence multiplier. The estimator is a robust, median-based form of the one-sample Hadamard deviation (Riley 2008, NIST SP 1065, doi:10.6028/NIST.SP.1065), not the mean-square Hadamard statistic itself. The precision of a group of closures (one analyzer × field day × logging interval × gas) is the **median** of $\sigma_i$ over its closures, so a few large, curved or bubbly closures cannot set it.
-
-```{r}
-#| eval: false
-library(goFlux)
-data(manID.UGGA)
-
-# median over the closures of the per-closure second-difference precision
-empirical.prec(manID.UGGA, "CH4dry_ppb")
-
-# one value per field day, campaign, analyzer ... (any column of the data frame)
-empirical.prec(manID.UGGA, "CH4dry_ppb", by = "DATE")
-
-# the per-closure values
-attr(empirical.prec(manID.UGGA, "CH4dry_ppb"), "closures")
-
-# one value per measurement, Allan deviation SD(dx)/sqrt(2) on the flagged window
-empirical.prec(manID.UGGA, "CH4dry_ppb", method = "allan")
-```
-
-Second differences never span a gap or a change of logging interval; if the closures of a group were logged at different intervals, one row per interval (`dt_s`) is returned with a warning.
-
-### The checks reported with σ
-
-| column | expected | warns when | meaning |
-|---|---|---|---|
-| `ac1` | −2/3 | > −0.5 | lag-1 autocorrelation of the second differences: red or drift-dominated noise, which σ understates over a closure |
-| `zero.frac` | ~0 | ≥ 0.3 | fraction of exactly-zero first differences: the analyzer logs one gas per row (e.g. Picarro G4301) or the record is quantized; keep each gas's fresh rows first |
-| `d1c.ratio` | ~1 | outside 0.8–1.2 | σ from first differences centred on each closure's own median, over σ: trend or curvature leaking into first differences |
-
-Passing the checks does not prove that the errors are independent at the time scale of a closure, nor that there is no drift.
-
-### Why not the alternatives
-
-Whole-record first differences count the differences in slope between closures as noise (worse with high or variable fluxes, low-noise analyzers and coarse logging); whole-record second differences include changes of slope between closures; first differences centred per closure absorb curvature; residuals of a fitted curve absorb bubbles and misfit; the minimum over rolling windows is biased low. The Allan deviation (`method = "allan"`) and the whole-record first-difference MAD (`method = "mad_diff1"`) are kept as documented comparison methods only.
-
-The whole-record first-difference MAD was used in earlier versions of this function. It took the MAD of the *first* differences of the whole record. A first difference contains the closure's slope × Δt, and closures differ in slope, so the spread of slopes *between* closures is counted as noise (two noise-free closures rising 0 and 10 ppb per step give about 5 ppb). The effect is small at 1 Hz and grows at coarser logging. That estimator is kept as `method = "mad_diff1"` for comparison with earlier results only.
-
-### What σ cannot see: drift
-
-Any difference-based precision is blind to instrument drift and to slow leaks: both change the concentration smoothly over a closure and so look like a flux, not like noise. A straight-line drift cancels from σ exactly as the flux does, so σ says nothing about drift. Make periodic **blank closures** on an inert surface (a sealed chamber on a plate or foil); their apparent flux is the drift or leak floor (`qc.flags(blank.slope = )`). Reference, zero or span gases check the analyzer's stability. The ambient record around the closures mostly reflects real ambient variability: use it as a flag of an unstable analyzer only, never subtract it.
-
-### Compare with the datasheet at your logging interval
-
-Manufacturers quote precision at 1 s. If each value of a record logged every Δt seconds is the *average* of the readings over that interval, white noise is averaged down by $\sqrt{\Delta t}$, and the `prec` of a 5 s or 10 s record should be compared with `spec.at.interval(spec_1s, dt_s)` (the datasheet value ÷ $\sqrt{\Delta t}$), not with the 1 s figure. Logging every 5 s does not by itself mean averaging over 5 s: check the acquisition settings. The raw files of the ABB/LGR GLA131, for example, report a within-interval standard deviation per row (`[CH4]_ppm_sd`): non-zero when the row is an average, zero at 1 Hz. The empirical precision at the recorded interval needs no rescaling.
-
-## State the multiplier
-
-With `prec` = 1 σ, `MDF = prec / t × flux.term` is a one-sigma benchmark, with `t` the closure duration in seconds: the span of the window plus one logging interval (`closure.time()`), never the number of observations. `MDF()`, `goFlux()`, `best.flux()` and `flux.class()` accept `conf`, which labels the multiplier $z = qnorm(1 - (1 - conf)/2)$ applied to the precision: 1.96 for `conf = 0.95`, 1.645 for `conf = 0.90`. It is the Gaussian quantile for a single concentration difference: z = 1.96 is a benchmark multiplier, not a calibrated 95 % test of a fitted flux. Without `conf` nothing changes ($z = 1$).
-
-The precision/time form is that of Christiansen et al. (2015), with z = 1. Wassmann et al. (2018) used an empirical, instrument-level precision (replicate ambient-air analyses) times 3. Parkin et al. (2012) derived detection limits by simulation; their coefficients are specific to their sampling designs.
-
-```{r}
-#| eval: false
-sigma <- empirical.prec(manID.UGGA, "CH4dry_ppb")$prec
-
-# write the empirical precision into the prec column goFlux() reads ...
-manID.UGGA$CH4_prec <- sigma
-# ... and ask for a 95 % MDF
-CH4_flux <- goFlux(manID.UGGA, "CH4dry_ppb", conf = 0.95)
-CH4_best <- best.flux(CH4_flux)          # the MDF criterion now uses the 95 % MDF
-
-# or scale an existing flux table before the MDF criterion is applied
-CH4_best <- best.flux(CH4_flux, conf = 0.95)   # adds the column MDF.conf
-
-# classify each flux (emission / uptake / below MDF); fluxes keep their sign
-CH4_det <- flux.class(CH4_best, dataframe = manID.UGGA, gastype = "CH4dry_ppb")
-```
+-   **`ac1`**: lag-1 autocorrelation of the second differences, expected −2/3. A warning is given above −0.5: correlated noise, which σ understates.
+-   **`zero.frac`**: fraction of exactly-zero first differences, expected near 0. A warning is given above 0.3: the analyzer logs one gas per row, or the record is quantized.
+-   **`d1c.ratio`**: σ from first differences centred on each closure's median, divided by σ, expected near 1. A warning is given outside 0.8–1.2: trend or curvature in the record.
 
 ::: callout-important
-#### The precision also shapes the HM fit
+## The precision cannot see drift
 
-The precision given to `goFlux()` sets kappa-max, and so the curvature allowed to the HM model and the model chosen by `best.flux()`: changing the precision can change the fluxes, not only the MDF. When comparing precisions, separate reclassifying fixed fits (`flux.class(prec = )`) from refitting.
+Instrument drift and slow leaks change the concentration smoothly over a closure and look like a flux, not like noise, so σ says nothing about them. Make periodic blank closures on an inert surface and compare fluxes with their apparent flux (`qc.flags(blank.slope = )`, see [Quality flags](qualityflags.qmd)).
 :::
-
-::: callout-tip
-#### With a stock goFlux
-
-With an older goFlux the same `MDF` column is obtained by supplying $1.96 \cdot \sigma$ as `prec`, at import (`import.UGGA(..., prec = 1.96 * sigma)`) or in `goFlux(..., prec = 1.96 * sigma)`. That precision then also sets kappa-max, unlike `conf`, which scales only the MDF. Older versions also take `t = max(Etime) + 1`, which is short by one logging interval minus 1 s at 5 or 10 s logging.
-:::
-
-## Reporting
-
-State the three ingredients: the precision estimator (datasheet, or the closure-median second-difference σ), the multiplier, and the closure duration in seconds, e.g. "MDF = 1.96 σ / t × flux term, with σ = 2.2 ppb (median of the second-difference precision of 14 closures, 1 s logging) and t = 300 s". Fluxes below the MDF cannot be distinguished from zero by this benchmark; they are not zero, and stay signed in means and budgets. The flux table carries `prec`, `MDF` and, when `best.flux(conf = )` was used, `MDF.conf`.
 
 ::: {.callout-note}
-The p-value of the linear slope (`LM.p.val`) answers a different question from the MDF: for the same linear model, `LM.p.val < 0.05` is equivalent to a 95 % confidence interval of the slope that excludes zero. It gains precision with the number of observations and assumes independent residuals; the MDF does not depend on the number of observations. The two can disagree without either being wrong; report the estimate with its interval as well (Cowan et al. 2025, *Eur. J. Soil Sci.* 76:e70104, doi:10.1111/ejss.70104). A linear-model p-value is not the test of an HM estimate.
+Code chunks under **Usage** sections are not part of the demonstration. They are meant to show how to use the function arguments.
 :::
 
-## A second test: the regression interval
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("empirical.prec", level = 4, references = FALSE))
+```
 
-With `dataframe`, `flux.class()` also returns the half-width of the confidence interval of the slope of a straight line through each closure's readings, computed with the same precision as the MDF (`det.reg.half`, at `reg.conf`, default 0.95), the class it implies (`det.reg.class`: emission, uptake or not significant), and the lag-1 autocorrelation of that line's residuals (`det.reg.ac1`). The interval narrows with the number of readings, so it detects smaller fluxes than the MDF, but it assumes independent residuals and tests the slope of a line whatever caused it. Positive `det.reg.ac1` means the interval is too narrow (Cowan et al. 2025).
-
-## Transforming fluxes that include zeros and uptake
-
-A log transformation drops every zero and negative flux. `flux.asinh()` returns the inverse hyperbolic sine of the fluxes divided by a scale `s`, which behaves like a straight line for |flux| below about `s` and like a logarithm above it, so zeros and uptake are kept. Use one typical MDF, shared by all the groups compared, as `s`: the result depends on it. Use the transformed values for tests of the typical flux, and report means and differences from the untransformed fluxes; `inverse = TRUE` back-transforms.
+#### Usage tips
 
 ```{r}
 #| eval: false
-s <- median(CH4_det$det.MDF)
-CH4_det$asinh <- flux.asinh(CH4_det$best.flux, scale = s)
+# Precision of a group of closures (median of the per-closure values)
+empirical.prec(manID.UGGA, "CH4dry_ppb")
+
+# One value per field day, campaign or analyzer (any column of the data frame)
+empirical.prec(manID.UGGA, "CH4dry_ppb", by = "DATE")
+
+# The per-closure values
+attr(empirical.prec(manID.UGGA, "CH4dry_ppb"), "closures")
 ```
 
-## Function reference
+### `spec.at.interval` for the datasheet precision at another logging interval {#spec.at.interval}
 
-### `empirical.prec` {#empirical.prec}
+Manufacturers quote precision at 1 s. If each value of a record logged every Δt seconds is the average of the readings over that interval, white noise is averaged down by $\sqrt{\Delta t}$. To compare the precision of such a record with the datasheet, use `spec.at.interval`, which divides the datasheet value by $\sqrt{\Delta t}$. Logging every 5 s does not by itself mean averaging over 5 s: check the acquisition settings.
 
 ```{r}
 #| echo: false
 #| results: asis
-cat(autodoc("empirical.prec", level = 4))
+cat(autodoc("spec.at.interval", level = 4, references = FALSE))
 ```
 
-### `flux.class` {#flux.class}
+### `closure.time` for the closure duration {#closure.time}
+
+The time $t$ of the MDF is the closure duration in seconds: the span of the window of observation plus one logging interval. It is not the number of observations, which equals the duration only when the analyzer logs every second.
 
 ```{r}
 #| echo: false
 #| results: asis
-cat(autodoc("flux.class", level = 4))
+cat(autodoc("closure.time", level = 4, references = FALSE))
 ```
 
-### `closure.time` {#closure.time}
+### `flux.class` for detection classes {#flux.class}
+
+The function `flux.class` computes the MDF of each flux from the precision, the closure duration and a multiplier $z$:
+
+$$\mathbf{Eqn~16}~~~~~~MDF = \frac{z~\sigma}{t}~\times~flux.term$$
+
+Where $\sigma$ is the precision (by default the group precision from `empirical.prec`), $t$ is the closure duration in seconds, the [flux.term](goFlux.qmd#eq-flux.term) converts the concentration slope into a flux, and $z$ is the standard-normal critical value for the confidence level `conf` (1.96 for `conf = 0.95`; $z = 1$ when `conf = NULL`). The value 1.96 is a benchmark multiplier for the precision of single readings, not a calibrated 95% test of a fitted flux [@christiansen2015; @wassmann2018; @parkin2012].
+
+The MDF is a magnitude, so it applies to emission and uptake alike. Each flux is classified by comparing its absolute value with its MDF:
+
+| Class | Rule |
+|---|---|
+| emission | flux ≥ MDF |
+| uptake | flux ≤ −MDF |
+| below MDF | \|flux\| < MDF |
+
+Nothing is removed or modified. A flux below the MDF cannot be distinguished from zero, but it is not zero: it keeps its sign and value, and should be kept in means and budgets.
+
+With `dataframe`, `flux.class` also returns a second test: the confidence interval of the slope of a straight line through the readings (`det.reg.half`, `det.reg.class`), and the lag-1 autocorrelation of that line's residuals (`det.reg.ac1`) [@cowan2025]. The interval narrows with the number of observations, so it detects smaller fluxes than the MDF. It assumes independent residuals, and positive autocorrelation means the interval is too narrow.
+
+::: callout-important
+## The precision also shapes the HM fit
+
+The precision given to `goFlux` sets kappa-max ([equation 2](goFlux.qmd#eq-k.max)), and so the curvature allowed to the HM model. To use the empirical precision for the fit as well as the MDF, write it into the `*_prec` column before running `goFlux`, as shown below.
+:::
 
 ```{r}
 #| echo: false
 #| results: asis
-cat(autodoc("closure.time", level = 4))
+cat(autodoc("flux.class", level = 4, references = FALSE))
 ```
 
-### `spec.at.interval` {#spec.at.interval}
+#### Usage tips
+
+```{r}
+#| eval: false
+# Estimate the precision and use it for the fit and the MDF
+sigma <- empirical.prec(manID.UGGA, "CH4dry_ppb")$prec
+manID.UGGA$CH4_prec <- sigma
+CH4_flux <- goFlux(manID.UGGA, "CH4dry_ppb", conf = 0.95)
+CH4_best <- best.flux(CH4_flux)
+
+# Classify each flux: emission, uptake or below MDF
+CH4_det <- flux.class(CH4_best, dataframe = manID.UGGA,
+                      gastype = "CH4dry_ppb", prec = sigma, conf = 0.95)
+```
+
+To run these steps and the [quality flags](qualityflags.qmd) in one call, use [`process.fluxes`](qualityflags.qmd#process.fluxes).
+
+#### Reporting
+
+State the precision estimator, the multiplier and the closure duration, e.g. "MDF = 1.96 σ / t × flux.term, with σ = 2.2 ppb (median of the second-difference precision of 14 closures, 1 s logging) and t = 300 s".
+
+### `flux.asinh` for transforming fluxes that include zeros and uptake {#flux.asinh}
+
+A log transformation drops every zero and negative flux. The function `flux.asinh` returns the inverse hyperbolic sine of the fluxes divided by a scale $s$ [@bellemare2020]. It is linear for |flux| below about $s$ and logarithmic above, so zeros and uptake are kept. Use one typical MDF, shared by all the groups compared, as $s$. Use the transformed values to test the typical flux, and report means and differences from the untransformed fluxes.
 
 ```{r}
 #| echo: false
 #| results: asis
-cat(autodoc("spec.at.interval", level = 4))
-```
-
-### `flux.asinh` {#flux.asinh}
-
-```{r}
-#| echo: false
-#| results: asis
-cat(autodoc("flux.asinh", level = 4))
+cat(autodoc("flux.asinh", level = 4, references = FALSE))
 ```

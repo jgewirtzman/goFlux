@@ -396,11 +396,11 @@ Additionally, one must provide the surface area inside the chamber (`Area`; cm^2
 
 The final output, before flux calculation with `goFlux` requires the columns: `UniqueID`, `Etime`, `flag`, `Vtot` (or `Vcham` and `offset`), `Area`, `Pcham`, `Tcham`, `H2O_ppm` and other gases.
 
-## Other ways to set the observation windows
+## Other ways to define the windows of observation {#sec-other-windows}
 
-Instead of clicking, the windows can come from a table of start and end times (`windows.from.table()`), or be found automatically from the sustained CO~2~ rise after the chamber is placed (`auto.id.rise()`, built on `find.rise()`). When field-notebook times and the analyzer clock disagree by a constant offset, `find.clock.offset()` estimates it.
+Instead of clicking, the windows of observation can come from a table of start and end times (`windows.from.table`), or be found automatically from the sustained CO~2~ rise after chamber closure (`auto.id.rise`, built on `find.rise`). When the times of the field notes and of the instrument differ by a constant offset, `find.clock.offset` estimates it.
 
-### `windows.from.table` {#windows.from.table}
+### `windows.from.table` for windows from a table of start and end times {#windows.from.table}
 
 ```{r}
 #| echo: false
@@ -408,7 +408,7 @@ Instead of clicking, the windows can come from a table of start and end times (`
 cat(autodoc("windows.from.table", level = 4))
 ```
 
-### `auto.id.rise` {#auto.id.rise}
+### `auto.id.rise` for windows from the sustained CO~2~ rise {#auto.id.rise}
 
 ```{r}
 #| echo: false
@@ -416,7 +416,7 @@ cat(autodoc("windows.from.table", level = 4))
 cat(autodoc("auto.id.rise", level = 4))
 ```
 
-### `find.rise` {#find.rise}
+### `find.rise` for the longest sustained rise in a trace {#find.rise}
 
 ```{r}
 #| echo: false
@@ -424,7 +424,7 @@ cat(autodoc("auto.id.rise", level = 4))
 cat(autodoc("find.rise", level = 4))
 ```
 
-### `find.clock.offset` {#find.clock.offset}
+### `find.clock.offset` for the offset between field and analyzer clocks {#find.clock.offset}
 
 ```{r}
 #| echo: false

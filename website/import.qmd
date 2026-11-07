@@ -104,6 +104,16 @@ Alternatively, use the argument `merge = TRUE` in the function `import2Rdata` to
 Note that data frames can only be merged if they contain the same columns.
 :::
 
+### `import2RData.flat` for one data frame instead of RData files {#import2RData.flat}
+
+The function `import2RData.flat` imports every raw file of a folder, file by file, and returns them as one data frame instead of saving RData files.
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("import2RData.flat", level = 4, examples = FALSE))
+```
+
 ### LI-COR {#sec-import2RData-LICOR}
 
 #### LI-6400 {#sec-import2RData-LICOR-LI6400}
@@ -1028,16 +1038,4 @@ Import single raw data files from the Eosense eosMX12 12-channel multiplexer wit
 #| echo: false
 #| results: asis
 cat(autodoc("import.eosMX12", level = 4))
-```
-
-## Import a folder file by file
-
-`import2RData.flat()` imports every raw file of a folder into one data frame, file by file.
-
-### `import2RData.flat` {#import2RData.flat}
-
-```{r}
-#| echo: false
-#| results: asis
-cat(autodoc("import2RData.flat", level = 4))
 ```
