@@ -395,3 +395,39 @@ To convert the flux estimate's units into nmol CO~2~/H~2~O m^-2^s^-1^ or µmol C
 Additionally, one must provide the surface area inside the chamber (`Area`; cm^2^) and the total volume in the system, including tubing, instruments and chamber (`Vtot`; L). If `Vtot` is missing, one must provide an offset (distance between the chamber and the soil surface; cm) and the volume of the chamber (`Vcham`; L). In that case, the volume inside the tubing and the instruments is considered negligible, or it should be added to `Vcham`.
 
 The final output, before flux calculation with `goFlux` requires the columns: `UniqueID`, `Etime`, `flag`, `Vtot` (or `Vcham` and `offset`), `Area`, `Pcham`, `Tcham`, `H2O_ppm` and other gases.
+
+## Other ways to set the observation windows
+
+Instead of clicking, the windows can come from a table of start and end times (`windows.from.table()`), or be found automatically from the sustained CO~2~ rise after the chamber is placed (`auto.id.rise()`, built on `find.rise()`). When field-notebook times and the analyzer clock disagree by a constant offset, `find.clock.offset()` estimates it.
+
+### `windows.from.table` {#windows.from.table}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("windows.from.table", level = 4))
+```
+
+### `auto.id.rise` {#auto.id.rise}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("auto.id.rise", level = 4))
+```
+
+### `find.rise` {#find.rise}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("find.rise", level = 4))
+```
+
+### `find.clock.offset` {#find.clock.offset}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("find.clock.offset", level = 4))
+```

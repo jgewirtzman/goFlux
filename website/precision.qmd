@@ -4,6 +4,11 @@ subtitle: "Estimate the instrument precision from your own record and state the 
 engine: knitr
 editor: visual
 ---
+```{r}
+#| include: false
+source("scripts/autodoc.R")
+```
+
 
 The [minimal detectable flux](bestflux.qmd#minimal-detectable-flux) (MDF) of `goFlux` is built on the instrument precision `prec` and the measurement time:
 
@@ -105,3 +110,59 @@ State the three ingredients: the precision estimator (datasheet, or the closure-
 ::: {.callout-note}
 The p-value of the linear slope (`LM.p.val`) answers a different question from the MDF: for the same linear model, `LM.p.val < 0.05` is equivalent to a 95 % confidence interval of the slope that excludes zero. It gains precision with the number of observations and assumes independent residuals; the MDF does not depend on the number of observations. The two can disagree without either being wrong; report the estimate with its interval as well (Cowan et al. 2025, *Eur. J. Soil Sci.* 76:e70104, doi:10.1111/ejss.70104). A linear-model p-value is not the test of an HM estimate.
 :::
+
+## A second test: the regression interval
+
+With `dataframe`, `flux.class()` also returns the half-width of the confidence interval of the slope of a straight line through each closure's readings, computed with the same precision as the MDF (`det.reg.half`, at `reg.conf`, default 0.95), the class it implies (`det.reg.class`: emission, uptake or not significant), and the lag-1 autocorrelation of that line's residuals (`det.reg.ac1`). The interval narrows with the number of readings, so it detects smaller fluxes than the MDF, but it assumes independent residuals and tests the slope of a line whatever caused it. Positive `det.reg.ac1` means the interval is too narrow (Cowan et al. 2025).
+
+## Transforming fluxes that include zeros and uptake
+
+A log transformation drops every zero and negative flux. `flux.asinh()` returns the inverse hyperbolic sine of the fluxes divided by a scale `s`, which behaves like a straight line for |flux| below about `s` and like a logarithm above it, so zeros and uptake are kept. Use one typical MDF, shared by all the groups compared, as `s`: the result depends on it. Use the transformed values for tests of the typical flux, and report means and differences from the untransformed fluxes; `inverse = TRUE` back-transforms.
+
+```{r}
+#| eval: false
+s <- median(CH4_det$det.MDF)
+CH4_det$asinh <- flux.asinh(CH4_det$best.flux, scale = s)
+```
+
+## Function reference
+
+### `empirical.prec` {#empirical.prec}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("empirical.prec", level = 4))
+```
+
+### `flux.class` {#flux.class}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("flux.class", level = 4))
+```
+
+### `closure.time` {#closure.time}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("closure.time", level = 4))
+```
+
+### `spec.at.interval` {#spec.at.interval}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("spec.at.interval", level = 4))
+```
+
+### `flux.asinh` {#flux.asinh}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("flux.asinh", level = 4))
+```

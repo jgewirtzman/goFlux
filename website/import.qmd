@@ -1029,3 +1029,15 @@ Import single raw data files from the Eosense eosMX12 12-channel multiplexer wit
 #| results: asis
 cat(autodoc("import.eosMX12", level = 4))
 ```
+
+## Import a folder file by file
+
+`import2RData.flat()` imports every raw file of a folder into one data frame, file by file.
+
+### `import2RData.flat` {#import2RData.flat}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("import2RData.flat", level = 4))
+```

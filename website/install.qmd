@@ -27,6 +27,13 @@ try(detach("package:goFlux", unload = TRUE), silent = TRUE)
 devtools::install_github("Qepanna/goFlux")
 ```
 
+This site documents a fork of goFlux with additions for empirical precision, detection classes and quality flags. To install the fork, at its current release:
+
+```{r}
+#| eval: false
+devtools::install_github("jgewirtzman/goFlux@v0.5.0.9003")
+```
+
 ::: callout-important
 The package is constantly being updated with new functions or de-bugging. To make sure that you are using the latest version, re-install the package every time you use it.
 :::

@@ -14,7 +14,7 @@
 #   callouts) stays hand-written in the .qmd, OUTSIDE the autodoc chunk,
 #    if the user sets these arguments to FALSE.
 # ---------------------------------------------------------------------------
-GOFLUX_GITHUB_URL    <- "https://github.com/Qepanna/goFlux"
+GOFLUX_GITHUB_URL    <- "https://github.com/jgewirtzman/goFlux"
 GOFLUX_GITHUB_BRANCH <- "master"
 
 # Base-R null fallback (tiny helper, keeps the code clean)
@@ -42,6 +42,7 @@ rd_child <- function(el, tag) {
 # inline = FALSE -> they stay plain                      (for the Usage block)
 rd_to_md <- function(x, inline = TRUE) {
   if (is.null(x)) return("")
+  if (identical(attr(x, "Rd_tag"), "USERMACRO")) return("")   # e.g. \doi; its \Sexpr follows
   if (is.character(x)) return(paste(x, collapse = ""))
 
   tag <- attr(x, "Rd_tag")
@@ -61,6 +62,13 @@ rd_to_md <- function(x, inline = TRUE) {
     "RCODE"   = paste(x, collapse = ""),
     "VERB"    = paste(x, collapse = ""),
     "COMMENT" = "",
+    # \doi{x} expands to \Sexpr{tools:::Rd_expr_doi("x")}
+    "\\Sexpr" = {
+                  s <- paste(unlist(x), collapse = "")
+                  doi <- sub('.*Rd_expr_doi\\("([^"]+)"\\).*', "\\1", s)
+                  if (identical(doi, s)) s else
+                    paste0("[doi:", doi, "](https://doi.org/", doi, ")")
+                },
     "\\code"  = if (inline) {
                   k <- trimws(kids())
                   if (grepl("^`.*`$", k)) k else paste0("`", k, "`")

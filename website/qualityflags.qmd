@@ -4,6 +4,11 @@ subtitle: "Independent, toggleable checks appended to the flux table"
 engine: knitr
 editor: visual
 ---
+```{r}
+#| include: false
+source("scripts/autodoc.R")
+```
+
 
 `best.flux()` selects the flux estimate and flags the fit ([criteria](bestflux.qmd#criteria-for-flux-estimate-selection-and-flagging)). `qc.flags()` adds a second layer of checks on the physics of the measurement itself. It never modifies or removes anything: each check is a new logical column (`TRUE` = the check fired, `NA` = could not be evaluated) and `qc.any` says whether any did. Filter on them downstream as you see fit.
 
@@ -48,3 +53,21 @@ CH4_best$co2.tracer <- co2.tracer(CO2_best, CH4_best)   # TRUE: CO2 best.flux > 
 ```
 
 Do not use it on surfaces without respiratory CO~2~ efflux: open water, lit foliage, dead wood.
+
+## Function reference
+
+### `qc.flags` {#qc.flags}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("qc.flags", level = 4))
+```
+
+### `co2.tracer` {#co2.tracer}
+
+```{r}
+#| echo: false
+#| results: asis
+cat(autodoc("co2.tracer", level = 4))
+```

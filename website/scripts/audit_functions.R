@@ -26,7 +26,7 @@ if (!file.exists(file.path(root, "man")) &&
 # ---- 1. Name-pattern rules -> page ------------------------------------------
 # Longest / most specific first. Anything not matched defaults to "other.qmd".
 page_rules <- c(
-  "^import2RData$"    = "import.qmd",
+  "^import2RData"     = "import.qmd",
   "^import\\."        = "import.qmd",
   "^autoID$"          = "manualID.qmd",
   "^obs\\.win$"       = "manualID.qmd",
@@ -40,7 +40,21 @@ page_rules <- c(
   "^iso\\.comp$"      = "other.qmd",
   "^goAquaFlux"          = "goAquaFlux.qmd",
   "^flux\\.plot\\.aqua$" = "goAquaFlux.qmd",
-  "^find\\.bubbles$"     = "goAquaFlux.qmd"
+  "^find\\.bubbles$"     = "goAquaFlux.qmd",
+  "^empirical\\.prec$"   = "precision.qmd",
+  "^flux\\.class$"       = "precision.qmd",
+  "^closure\\.time$"     = "precision.qmd",
+  "^spec\\.at\\.interval$" = "precision.qmd",
+  "^flux\\.asinh$"       = "precision.qmd",
+  "^qc\\.flags$"         = "qualityflags.qmd",
+  "^co2\\.tracer$"       = "qualityflags.qmd",
+  "^process\\.fluxes$"   = "tutorial.qmd",
+  "^write\\.outputs$"    = "tutorial.qmd",
+  "^example\\.closures$" = "tutorial.qmd",
+  "^windows\\.from\\.table$" = "manualID.qmd",
+  "^auto\\.id\\.rise$"   = "manualID.qmd",
+  "^find\\.rise$"        = "manualID.qmd",
+  "^find\\.clock\\.offset$" = "manualID.qmd"
 )
 default_page <- "other.qmd"
 
