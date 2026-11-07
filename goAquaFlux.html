@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>goAquaFlux – goFlux</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./other.html" rel="next">
+<link href="./flux2pdf.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-07dd112182c2c175c46433e2bbd3b89a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.scss">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./goAquaFlux.html">goAquaFlux</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/goFlux.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/goFlux.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      <div class="sidebar-tools-main">
+    <a href="https://twitter.com/KarelleRheault" title="" class="quarto-navigation-tool px-1" aria-label="" target="_blank"><i class="bi bi-twitter"></i></a>
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/jgewirtzman/goFlux/tree/master/R">
+            Source code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/jgewirtzman/goFlux/issues">
+            Report a Bug
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Installation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./import.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Import</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./manualID.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Measurement ID</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./goFlux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">goFlux</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./bestflux.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">best.flux</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./precision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Precision and MDF</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./qualityflags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Quality flags</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./flux2pdf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plots</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./goAquaFlux.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">goAquaFlux</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./other.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Other functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./troubleshoot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Troubleshoot</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="1">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works">How it works</a></li>
+  <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
+  <li><a href="#quick-start" id="toc-quick-start" class="nav-link" data-scroll-target="#quick-start">Quick start</a></li>
+  <li><a href="#the-de-ebulliated-diffusive-window" id="toc-the-de-ebulliated-diffusive-window" class="nav-link" data-scroll-target="#the-de-ebulliated-diffusive-window">The de-ebulliated diffusive window</a></li>
+  <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a>
+  <ul>
+  <li><a href="#goAquaFlux" id="toc-goAquaFlux" class="nav-link" data-scroll-target="#goAquaFlux"><code>goAquaFlux</code> for computing gas fluxes from aquatic chamber measurements</a>
+  <ul class="collapse">
+  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
+  <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  </ul></li>
+  <li><a href="#find.bubbles" id="toc-find.bubbles" class="nav-link" data-scroll-target="#find.bubbles"><code>find.bubbles</code> for detecting ebullition events</a>
+  <ul class="collapse">
+  <li><a href="#usage-1" id="toc-usage-1" class="nav-link" data-scroll-target="#usage-1">Usage</a></li>
+  <li><a href="#arguments-1" id="toc-arguments-1" class="nav-link" data-scroll-target="#arguments-1">Arguments</a></li>
+  <li><a href="#details-1" id="toc-details-1" class="nav-link" data-scroll-target="#details-1">Details</a></li>
+  <li><a href="#examples-1" id="toc-examples-1" class="nav-link" data-scroll-target="#examples-1">Examples</a></li>
+  </ul></li>
+  <li><a href="#goAquaFlux.diffusive" id="toc-goAquaFlux.diffusive" class="nav-link" data-scroll-target="#goAquaFlux.diffusive"><code>goAquaFlux.diffusive</code> for estimating diffusive gas flux</a>
+  <ul class="collapse">
+  <li><a href="#usage-2" id="toc-usage-2" class="nav-link" data-scroll-target="#usage-2">Usage</a></li>
+  <li><a href="#arguments-2" id="toc-arguments-2" class="nav-link" data-scroll-target="#arguments-2">Arguments</a></li>
+  <li><a href="#details-2" id="toc-details-2" class="nav-link" data-scroll-target="#details-2">Details</a></li>
+  </ul></li>
+  <li><a href="#goAquaFlux.ebullition" id="toc-goAquaFlux.ebullition" class="nav-link" data-scroll-target="#goAquaFlux.ebullition"><code>goAquaFlux.ebullition</code> for estimating ebullitive gas flux</a>
+  <ul class="collapse">
+  <li><a href="#usage-3" id="toc-usage-3" class="nav-link" data-scroll-target="#usage-3">Usage</a></li>
+  <li><a href="#arguments-3" id="toc-arguments-3" class="nav-link" data-scroll-target="#arguments-3">Arguments</a></li>
+  <li><a href="#details-3" id="toc-details-3" class="nav-link" data-scroll-target="#details-3">Details</a></li>
+  </ul></li>
+  <li><a href="#goAquaFlux.total" id="toc-goAquaFlux.total" class="nav-link" data-scroll-target="#goAquaFlux.total"><code>goAquaFlux.total</code> for combining diffusive and ebullitive flux</a>
+  <ul class="collapse">
+  <li><a href="#usage-4" id="toc-usage-4" class="nav-link" data-scroll-target="#usage-4">Usage</a></li>
+  <li><a href="#arguments-4" id="toc-arguments-4" class="nav-link" data-scroll-target="#arguments-4">Arguments</a></li>
+  <li><a href="#details-4" id="toc-details-4" class="nav-link" data-scroll-target="#details-4">Details</a></li>
+  </ul></li>
+  <li><a href="#goAquaFlux.diagnostics" id="toc-goAquaFlux.diagnostics" class="nav-link" data-scroll-target="#goAquaFlux.diagnostics"><code>goAquaFlux.diagnostics</code> for checking the ebullitive component</a>
+  <ul class="collapse">
+  <li><a href="#usage-5" id="toc-usage-5" class="nav-link" data-scroll-target="#usage-5">Usage</a></li>
+  <li><a href="#arguments-5" id="toc-arguments-5" class="nav-link" data-scroll-target="#arguments-5">Arguments</a></li>
+  <li><a href="#details-5" id="toc-details-5" class="nav-link" data-scroll-target="#details-5">Details</a></li>
+  </ul></li>
+  <li><a href="#flux.plot.aqua" id="toc-flux.plot.aqua" class="nav-link" data-scroll-target="#flux.plot.aqua"><code>flux.plot.aqua</code> for plotting aquatic chamber incubations</a>
+  <ul class="collapse">
+  <li><a href="#usage-6" id="toc-usage-6" class="nav-link" data-scroll-target="#usage-6">Usage</a></li>
+  <li><a href="#arguments-6" id="toc-arguments-6" class="nav-link" data-scroll-target="#arguments-6">Arguments</a></li>
+  <li><a href="#details-6" id="toc-details-6" class="nav-link" data-scroll-target="#details-6">Details</a></li>
+  <li><a href="#examples-2" id="toc-examples-2" class="nav-link" data-scroll-target="#examples-2">Examples</a></li>
+  </ul></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">goAquaFlux</h1>
+<p class="subtitle lead">Diffusive and ebullitive GHG flux partitioning for aquatic floating chambers</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p><strong>goAquaFlux</strong> extends the <a href="https://github.com/Qepanna/goFlux">goFlux</a> R package <span class="citation" data-cites="rheault2024">(<a href="#ref-rheault2024" role="doc-biblioref">Rheault et al., 2024</a>)</span> to aquatic floating-chamber measurements, where methane reaches the atmosphere by two pathways with very different behaviour:</p>
+<ul>
+<li><strong>Diffusion</strong> — a smooth, near-linear accumulation in the chamber headspace.</li>
+<li><strong>Ebullition</strong> — bubbles, appearing as abrupt <em>steps</em> in concentration.</li>
+</ul>
+<p>Standard chamber-flux software models a single smooth signal, so a naive fit either discards bubble-affected incubations or silently folds ebullition into a biased “diffusive” estimate. goAquaFlux detects the steps, fits the diffusive flux on a bubble-free window using goFlux’s validated LM/HM models and QA/QC, and returns a partitioned total.</p>
+</section>
+<section id="how-it-works" class="level2">
+<h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
+<p>The workflow is a pipeline of four steps, one function each, coordinated by <code>goAquaFlux()</code> across all incubations in a dataset (split by <code>UniqueID</code>):</p>
+<ol type="1">
+<li><strong>Detect the bubbles.</strong> <code>find.bubbles()</code> robustly standardises the concentration series (typically <code>CH4dry_ppb</code>) and scans it with a rolling variance, taken either over the first differences (<code>"diff"</code>, the default, robust to a steep diffusive trend) or over the concentration itself (<code>"variance"</code>, more sensitive to small steps on quiet traces). Contiguous periods above an adaptive threshold are flagged as bubbling events, and each event’s size is then estimated as a local step on top of the diffusive trend.</li>
+<li><strong>Fit the diffusive flux.</strong> <code>goAquaFlux.diffusive()</code> fits the diffusive component on the bubble-free window (truncated at the first event) using goFlux’s linear (LM) and non-linear (HM) models and the model-selection criteria. For non-bubble gases, the window is only cut at a bubble that coincides with an abrupt slope change.</li>
+<li><strong>Compute the ebullitive flux.</strong> <code>goAquaFlux.ebullition()</code> converts the summed bubble magnitudes into a flux, <span class="math inline">\(F_E = \frac{\sum \Delta C_{\text{bubble}}}{t_{inc}} \times K\)</span>, with standard errors propagated from the per-event magnitudes, and returns an independent two-point endpoint estimate for diagnosis.</li>
+<li><strong>Combine and check.</strong> <code>goAquaFlux.total()</code> adds the two components, <span class="math inline">\(F_T = F_E + F_D\)</span>, propagates the error assuming independence (<span class="math inline">\(SE_T = \sqrt{SE_E^2 + SE_D^2}\)</span>), and flags results that are suspiciously larger than the endpoint estimate (e.g.&nbsp;a diffusive ramp mistaken for a bubble step).</li>
+</ol>
+<p><code>flux.plot.aqua()</code> then produces one diagnostic plot per incubation: the concentration series, the shaded diffusive window, the detected bubbling events, and a legend of the total / diffusive / ebullitive fluxes.</p>
+</section>
+<section id="installation" class="level2">
+<h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("remotes")</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The aquatic extension is part of goFlux from v0.3.2 onwards.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"Qepanna/goFlux"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="quick-start" class="level2">
+<h2 class="anchored" data-anchor-id="quick-start">Quick start</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(goFlux)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fluxres <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe            =</span> IDed,          <span class="co"># output of goFlux::autoID()</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype              =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">use_bubble_detection =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The detector is tunable. "diff" is the default; "variance" can be more</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># sensitive to small bubbles on low-emission incubations.</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>fluxres <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">dataframe            =</span> IDed,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">gastype              =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">use_bubble_detection =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.method        =</span> <span class="st">"variance"</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.args          =</span> <span class="fu">list</span>(<span class="at">min_magnitude =</span> <span class="dv">10</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.plot.aqua</span>(fluxres, IDed, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>               <span class="at">plot.display =</span> <span class="fu">c</span>(<span class="st">"diffusive.window"</span>, <span class="st">"ebullition.events"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-de-ebulliated-diffusive-window" class="level2">
+<h2 class="anchored" data-anchor-id="the-de-ebulliated-diffusive-window">The de-ebulliated diffusive window</h2>
+<p>By default the diffusive flux of the bubble gas is fitted on the observations before the first bubble (<code>diffusion.window = "pre_bubble"</code>). An incubation that bubbles within the first <code>diffusion.minimum_window</code> observations (30) then gets no diffusive flux. <code>diffusion.window = "deebulliated"</code> uses the event models that <code>find.bubbles()</code> has already fitted: each event’s settled step and re-equilibration transient are subtracted from the trace, the samples of the rise itself (from the event’s start to its peak) are set to <code>flag = 0</code>, and the LM/HM models are fitted on the remaining observations of the whole incubation. The window used is returned in <code>flux_summary$diffusive_window</code>, and the de-ebulliated traces come back as a fourth element, <code>deebulliated</code>, which <code>flux.plot.aqua()</code> draws (blue points, masked rise samples as grey crosses).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fluxres <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(IDed, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">diffusion.window =</span> <span class="st">"deebulliated"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fluxres<span class="sc">$</span>flux_summary[, <span class="fu">c</span>(<span class="st">"UniqueID"</span>, <span class="st">"flux_diffusive"</span>, <span class="st">"n_obs.diffusion"</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                         <span class="st">"diffusive_window"</span>, <span class="st">"flux_ebullition"</span>)]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.plot.aqua</span>(fluxres, IDed, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/deebulliated_timing.png" class="img-fluid figure-img" alt="Boxplots of diffusive flux bias by first-bubble time for three methods, and a bar chart of the NA fraction of the pre-bubble window."></p>
+<figcaption>Diffusive flux bias of the naive whole-trace LM, the pre-bubble window and the de-ebulliated trace as a function of the time of the first bubble, on 2400 synthetic incubations with known slope and bubbles (left), and the fraction of incubations for which the pre-bubble window returns <code>NA</code> (right).</figcaption>
+</figure>
+</div>
+<p>The option is only as good as the event fits, so read the plot before trusting it. On synthetic traces with a single well-resolved bubble the de-ebulliated flux is within 2 % of the truth, and where the first bubble comes before 30 s it returns a value on 96 % of the incubations (median bias 5 %) against <code>NA</code> on two thirds of them for the default window. It fails where the detector fails: bubbles closer than about 20 s are merged into one event, an event in the last ten seconds of the incubation is not fitted, steps below three times the noise are mostly missed, and every missed event stays in the “de-ebulliated” trace and biases the fit. The default window remains <code>"pre_bubble"</code>. The validation behind these numbers ships with the package in <code>inst/validation/</code>.</p>
+</section>
+<section id="functions" class="level2">
+<h2 class="anchored" data-anchor-id="functions">Functions</h2>
+<section id="goAquaFlux" class="level3">
+<h3 class="anchored" data-anchor-id="goAquaFlux"><code>goAquaFlux</code> for computing gas fluxes from aquatic chamber measurements</h3>
+<p>Main entry point: partitions aquatic GHG fluxes into diffusive and ebullitive components across many incubations.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Code chunks under <strong>Usage</strong> sections are not part of the demonstration. They are meant to show how to use the function arguments.</p>
+</div>
+</div>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/goAquaFlux.R" target="_blank">View the <code>goAquaFlux</code> source code on GitHub</a></p>
+<section id="usage" class="level4">
+<h4 class="anchored" data-anchor-id="usage">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">goAquaFlux</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  dataframe,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">H2O_col =</span> <span class="st">"H2O_ppm"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">prec =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">criteria =</span> <span class="fu">c</span>(<span class="st">"MAE"</span>, <span class="st">"RMSE"</span>, <span class="st">"AICc"</span>, <span class="st">"SE"</span>, <span class="st">"g.factor"</span>, <span class="st">"kappa"</span>, <span class="st">"MDF"</span>, <span class="st">"nb.obs"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"intercept"</span>, <span class="st">"p-value"</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Area =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">offset =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Vtot =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Vcham =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Pcham =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Tcham =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">use_bubble_detection =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.window.size =</span> <span class="dv">15</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble_gas =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.method =</span> <span class="st">"diff"</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.args =</span> <span class="fu">list</span>(),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">ebullition.final_window_min =</span> <span class="dv">30</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">ebullition.window_C0Cf =</span> <span class="dv">10</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">diffusion.minimum_window =</span> <span class="dv">30</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">diagnostics.args =</span> <span class="fu">list</span>(),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">diffusion.window =</span> <span class="fu">c</span>(<span class="st">"pre_bubble"</span>, <span class="st">"deebulliated"</span>),</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">return_df =</span> <span class="cn">TRUE</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments" class="level4">
+<h4 class="anchored" data-anchor-id="arguments">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 72%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dataframe</code></td>
+<td>A <code>data.frame</code> containing time series observations for one or more chamber incubations.</td>
+</tr>
+<tr class="even">
+<td><code>gastype</code></td>
+<td>Character string indicating the gas concentration column to use for flux calculation. Allowed values include: <code>"CO2dry_ppm"</code>, <code>"CH4dry_ppb"</code>, <code>"COdry_ppb"</code>, <code>"N2Odry_ppb"</code>, <code>"NH3dry_ppb"</code>, <code>"NO2dry_ppb"</code>, <code>"NOdry_ppb"</code>, and <code>"H2O_ppm"</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>H2O_col</code></td>
+<td>Character string specifying the column containing water vapor concentration used for dilution correction. Default is <code>"H2O_ppm"</code>. If <code>NULL</code>, water vapor correction is disabled.</td>
+</tr>
+<tr class="even">
+<td><code>prec</code></td>
+<td>Numeric scalar specifying instrument precision for the gas analyzer. If <code>NULL</code>, precision is retrieved from the corresponding precision column in <code>dataframe</code> (e.g.&nbsp;<code>CH4_prec</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>criteria</code></td>
+<td>Character vector specifying model selection criteria used by <code>goFlux</code>. Default criteria include <code>"MAE"</code>, <code>"RMSE"</code>, <code>"AICc"</code>, <code>"SE"</code>, <code>"g.factor"</code>, <code>"kappa"</code>, <code>"MDF"</code>, <code>"nb.obs"</code>, <code>"intercept"</code>, and <code>"p-value"</code>.</td>
+</tr>
+<tr class="even">
+<td><code>Area</code></td>
+<td>Numeric scalar; chamber base area in cm<sup>2</sup> (as in <code>goFlux</code>; note the internal factor of 10,000 to m<sup>2</sup>). If <code>NULL</code>, the value is retrieved from the <code>Area</code> column in <code>dataframe</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>offset</code></td>
+<td>Numeric scalar; height between the water surface and the chamber top in cm, used to compute <code>Vtot</code> as <code>Vcham + Area * offset / 1000</code> when <code>Vtot</code> is not provided.</td>
+</tr>
+<tr class="even">
+<td><code>Vtot</code></td>
+<td>Numeric scalar specifying total chamber volume (L). If <code>NULL</code>, it is calculated as: <span class="math inline">\(Vtot = Vcham + (Area * offset) / 1000\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Vcham</code></td>
+<td>Numeric scalar representing chamber headspace volume (L). Used only when <code>Vtot</code> is not provided.</td>
+</tr>
+<tr class="even">
+<td><code>Pcham</code></td>
+<td>Numeric scalar representing chamber pressure (kPa). If <code>NULL</code>, atmospheric pressure (101.325 kPa) is assumed.</td>
+</tr>
+<tr class="odd">
+<td><code>Tcham</code></td>
+<td>Numeric scalar representing chamber temperature (°C). If <code>NULL</code>, a default temperature of 15 °C is assumed.</td>
+</tr>
+<tr class="even">
+<td><code>use_bubble_detection</code></td>
+<td>Logical; if <code>TRUE</code> (default) bubbling events are detected using <code>bubble_gas</code> and, when <code>gastype == bubble_gas</code>, the flux is partitioned into diffusive and ebullitive components. If <code>FALSE</code>, no bubble detection is performed and only a diffusive flux is returned.</td>
+</tr>
+<tr class="odd">
+<td><code>bubble.window.size</code></td>
+<td>Integer specifying the rolling window size (number of observations) used for bubble detection. Default 15, the <code>find.bubbles</code> default (it was 30 until goFlux 0.4.0): on synthetic traces with several or closely spaced bubbles the shorter window raises the hit rate from 0.48 to 0.55 and halves the error of the de-ebulliated diffusive flux, for 1 percent more false events on bubble-free traces (see <code>inst/validation/deebulliated_validation.md</code>).</td>
+</tr>
+<tr class="even">
+<td><code>bubble_gas</code></td>
+<td>Character string specifying the gas used to detect bubbling events. Default is <code>"CH4dry_ppb"</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>bubble.method</code></td>
+<td>Character; dispersion metric passed to <code>find.bubbles</code>: <code>"mad"</code> (default), <code>"variance"</code> or <code>"diff"</code> (rolling variance of increments, robust to a diffusive trend).</td>
+</tr>
+<tr class="even">
+<td><code>bubble.args</code></td>
+<td>Named list of additional arguments forwarded to <code>find.bubbles</code> (e.g.&nbsp;<code>list(k = 5, min_magnitude = 10)</code>). Values here override the defaults for advanced tuning.</td>
+</tr>
+<tr class="odd">
+<td><code>ebullition.final_window_min</code></td>
+<td>Minimum time window (seconds) required after the last bubble event to define the incubation end for ebullition flux calculation.</td>
+</tr>
+<tr class="even">
+<td><code>ebullition.window_C0Cf</code></td>
+<td>Time window (seconds) used to compute initial and final concentrations for the endpoint flux estimate.</td>
+</tr>
+<tr class="odd">
+<td><code>diffusion.minimum_window</code></td>
+<td>Minimum number of observations required to compute diffusive flux before the first bubble event.</td>
+</tr>
+<tr class="even">
+<td><code>diagnostics.args</code></td>
+<td>Named list of arguments passed to <code>goAquaFlux.diagnostics</code> (<code>window_C0Cf</code>, <code>tolerance</code>, <code>min_snr</code>, <code>dl_sigma</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>diffusion.window</code></td>
+<td>Character; <code>"pre_bubble"</code> (default) fits the diffusive flux of the bubble gas on the observations before the first bubble; <code>"deebulliated"</code> subtracts the fitted bubble models from the trace and fits on the whole incubation (see <code>goAquaFlux.diffusive</code>). The window used is reported in the <code>diffusive_window</code> column of <code>flux_summary</code>, and the de-ebulliated traces (with the excluded rise samples at <code>flag = 0</code>) are returned as a fourth element, <code>deebulliated</code>, for plotting. <code>"deebulliated"</code> assumes that the bubbles did not change diffusion; a large bubble lowers the water-air gradient and can bias the diffusive flux low (see <code>goAquaFlux.diffusive</code>).</td>
+</tr>
+<tr class="even">
+<td><code>return_df</code></td>
+<td>Logical. If <code>TRUE</code> (default) the function returns a tidy list of four data frames (see <strong>Value</strong>). If <code>FALSE</code>, the raw per-incubation results list is returned instead, which is convenient for advanced users who want the untidied intermediate objects.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details" class="level4">
+<h4 class="anchored" data-anchor-id="details">Details</h4>
+<p>The workflow includes: (1) data validation and cleaning; (2) calculation of auxiliary variables (flux conversion term and MDF); (3) bubble detection (typically using CH4 concentration); (4) estimation of ebullition flux based on detected bubble magnitudes; (5) estimation of diffusive flux using model selection; (6) combination of the diffusive and ebullitive components into a total flux; and (7) quality checks: <code>best.flux</code> for the diffusive fit and, for the gas on which bubbles are detected, <code>goAquaFlux.diagnostics</code> for the ebullitive component.</p>
+<p>The function operates on datasets containing multiple chamber incubations, which are automatically split using the <code>UniqueID</code> column.</p>
+<p>Bubble detection is performed using a rolling window approach applied to concentration variability of the selected gas (typically CH4). Detected bubbling events are used to estimate ebullition fluxes and restrict the time window used for diffusive flux estimation.</p>
+<p>Diffusive fluxes are calculated using the <code>goFlux</code> framework, which evaluates multiple regression models and selects the best model according to user-defined criteria.</p>
+<p>Quality is reported in two complementary columns, following the conventions of <code>best.flux</code> (an empty string means that all checks were passed):</p>
+<ul>
+<li><code>quality.check</code> concerns the diffusive fit. It is the column returned by <code>best.flux</code> for the diffusive window, so that a diffusive flux from <code>goAquaFlux()</code> is checked exactly as one from <code>goFlux()</code> .</li>
+<li><code>ebullition.check</code> concerns the ebullitive component and is computed only for the gas on which bubbles are detected ( <code>bubble_gas</code> ), by <code>goAquaFlux.diagnostics</code> : whether the diffusive and ebullitive components account for the gas that accumulated in the chamber (mass-balance closure), and which ebullitive flux could have gone undetected when no bubble was found. For any other gas it is <code>NA</code> : its fluxes are then assessed from its own observations only, through <code>quality.check</code> .</li>
+</ul>
+<p>Incubations with a non-empty <code>quality.check</code> or <code>ebullition.check</code> should be inspected, e.g.&nbsp;with <code>flux.plot.aqua</code>.</p>
+<p><strong>Order of operations with <code>auto.deadband</code> and <code>crop.meas</code>.</strong> Trim the observation window first, then call <code>goAquaFlux()</code>: only the rows with <code>flag == 1</code> are used, and <code>Etime</code> is taken relative to the first retained observation, so bubble detection, the pre-bubble window and the ebullitive incubation time all refer to the trimmed window. A bubble that falls inside a deadband is therefore neither detected nor counted; do not crop after the fact to remove a bubble, that is what the partition is for. Detection needs at least 30 retained observations; on shorter windows the incubation is processed without bubble detection, with a warning.</p>
+</section>
+<section id="examples" class="level4">
+<h4 class="anchored" data-anchor-id="examples">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># a floating-chamber incubation with one bubble (plain step)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"ebullition_floating"</span>)<span class="sc">$</span>data</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>r1 <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(e1, <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>r1<span class="sc">$</span>bubbles[, <span class="fu">c</span>(<span class="st">"t.step"</span>, <span class="st">"magnitude"</span>, <span class="st">"overshoot"</span>, <span class="st">"tau"</span>)]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>r1<span class="sc">$</span>flux_summary[, <span class="fu">c</span>(<span class="st">"flux_diffusive"</span>, <span class="st">"flux_ebullition"</span>, <span class="st">"flux_total"</span>)]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># a bubble with a transient overshoot, too early for a pre-bubble window:</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># the de-ebulliated window gives a diffusive flux</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>e2 <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"ebullition_overshoot"</span>)<span class="sc">$</span>data</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>r2 <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(e2, <span class="st">"CH4dry_ppb"</span>, <span class="at">diffusion.window =</span> <span class="st">"deebulliated"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>r2<span class="sc">$</span>bubbles[, <span class="fu">c</span>(<span class="st">"t.step"</span>, <span class="st">"magnitude"</span>, <span class="st">"overshoot"</span>, <span class="st">"tau"</span>)]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>r2<span class="sc">$</span>flux_summary[, <span class="fu">c</span>(<span class="st">"diffusive_window"</span>, <span class="st">"flux_diffusive"</span>, <span class="st">"flux_ebullition"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="find.bubbles" class="level3">
+<h3 class="anchored" data-anchor-id="find.bubbles"><code>find.bubbles</code> for detecting ebullition events</h3>
+<p>Detects bubbling (ebullition) events as abrupt steps in a concentration series.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/find.bubbles.R" target="_blank">View the <code>find.bubbles</code> source code on GitHub</a></p>
+<section id="usage-1" class="level4">
+<h4 class="anchored" data-anchor-id="usage-1">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find.bubbles</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  df,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  bubble_source,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">window.size =</span> <span class="dv">15</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">dt =</span> <span class="dv">1</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"diff"</span>, <span class="st">"variance"</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.quantile =</span> <span class="fl">0.7</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">4</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_ratio =</span> <span class="dv">3</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_sd =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_gap =</span> <span class="dv">10</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_length =</span> <span class="dv">5</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_reg_window =</span> <span class="dv">120</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">reg.min.obs =</span> <span class="dv">10</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_magnitude =</span> <span class="dv">5</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_snr =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">magnitude.model =</span> <span class="fu">c</span>(<span class="st">"step_reequil"</span>, <span class="st">"step"</span>),</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau.range =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="cn">NA</span>),</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">exclude.ramp =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">allow.slow.approach =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">settle.mult =</span> <span class="dv">3</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">second.pass =</span> <span class="cn">FALSE</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-1" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-1">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 77%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>A data.frame containing the incubation time series. Must include an <code>Etime</code> column (elapsed time, seconds) and the concentration column named by <code>bubble_source</code>.</td>
+</tr>
+<tr class="even">
+<td><code>bubble_source</code></td>
+<td>Character; name of the concentration column used for detection (e.g.&nbsp;<code>"CH4dry_ppb"</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>window.size</code></td>
+<td>Integer; width of the moving window (in interpolated time steps) used to compute rolling dispersion. Default <code>15</code>.</td>
+</tr>
+<tr class="even">
+<td><code>dt</code></td>
+<td>Numeric; temporal resolution (seconds) of the regular grid the signal is interpolated onto before rolling statistics. Default <code>1</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>method</code></td>
+<td>Character; dispersion metric. Either <code>"diff"</code> (default), the rolling variance of the first differences, or <code>"variance"</code>, the rolling variance of the concentration itself. <code>"diff"</code> is largely insensitive to a linear diffusive trend and is the safer general-purpose choice; <code>"variance"</code> is more sensitive to small steps on quiet, low-emission traces (see Details).</td>
+</tr>
+<tr class="even">
+<td><code>var.quantile</code></td>
+<td>Numeric in (0, 1); empirical quantile of the rolling dispersion distribution used in the adaptive threshold. Default <code>0.7</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>k</code></td>
+<td>Numeric; multiplier on the MAD of the rolling dispersion in the robust threshold (<span class="math inline">\(median + k \times MAD\)</span>). Larger values are more conservative. Default <code>4</code>.</td>
+</tr>
+<tr class="even">
+<td><code>min_ratio</code></td>
+<td>Numeric; minimum ratio of the maximum to the median rolling dispersion required before any detection is attempted. Guards against detections in flat, low-variance incubations. Default <code>3</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>min_sd</code></td>
+<td>Numeric or <code>NULL</code>; if set, incubations whose overall standard deviation is below this value return <code>NULL</code> (no detection).</td>
+</tr>
+<tr class="even">
+<td><code>min_gap</code></td>
+<td>Numeric; events separated by less than this gap (seconds) are merged. Default <code>10</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>min_length</code></td>
+<td>Numeric; minimum event duration (seconds) to retain. Default <code>5</code>.</td>
+</tr>
+<tr class="even">
+<td><code>max_reg_window</code></td>
+<td>Numeric; maximum half-window (seconds) used for the local magnitude regression around each event. Default <code>120</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>reg.min.obs</code></td>
+<td>Integer; minimum observations required for the magnitude regression. Default <code>10</code>.</td>
+</tr>
+<tr class="even">
+<td><code>min_magnitude</code></td>
+<td>Numeric or <code>NULL</code>; minimum step magnitude (same units as <code>bubble_source</code>) to retain an event. Default <code>5</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>min_snr</code></td>
+<td>Numeric or <code>NULL</code>; if set, minimum signal-to-noise ratio (<code>magnitude / SE</code>) to retain an event.</td>
+</tr>
+<tr class="even">
+<td><code>magnitude.model</code></td>
+<td>Character; model used to estimate event magnitude. <code>"step_reequil"</code> (default) adds an exponential re-equilibration term after the transient peak, so that <code>magnitude</code> is the <em>settled</em> step, i.e.&nbsp;the gas that remains in the headspace once the bubble has mixed (see Details). <code>"step"</code> is the plain step regression without a re-equilibration term.</td>
+</tr>
+<tr class="odd">
+<td><code>tau.range</code></td>
+<td>Numeric vector of length 2; lower and upper bounds (seconds) of the re-equilibration time constant <span class="math inline">\(\tau\)</span> explored when <code>magnitude.model = "step_reequil"</code>. An <code>NA</code> upper bound (default) means the length of the post-peak data available for the regression. Default <code>c(2, NA)</code>.</td>
+</tr>
+<tr class="even">
+<td><code>exclude.ramp</code></td>
+<td>Logical; if <code>TRUE</code> (default), the observations on the steep rise of the bubble (between the last pre-bubble observation and the transient peak) are excluded from the magnitude regression, because they belong neither to the pre-bubble nor to the post-bubble level.</td>
+</tr>
+<tr class="odd">
+<td><code>allow.slow.approach</code></td>
+<td>Logical; if <code>FALSE</code> (default), the re-equilibration term must describe a positive overshoot that decays towards the settled level (<span class="math inline">\(\beta_3 &gt; 0\)</span>). If <code>TRUE</code>, a gradual approach from below (<span class="math inline">\(\beta_3 &lt; 0\)</span>) is also allowed. This can recover steps that mix slowly into the headspace, but it can also turn a change in diffusive slope into a spurious step.</td>
+</tr>
+<tr class="even">
+<td><code>settle.mult</code></td>
+<td>Numeric; the next event’s baseline may only start once the previous event has re-equilibrated, i.e.&nbsp;<code>settle.mult</code> times <code>tau</code> after its peak (default 3). A smaller value (e.g.&nbsp;1) lets a second bubble be fitted closer to the first; it is only used when the re-equilibration term was retained. In the validation of <code>inst/validation/</code> it had no measurable effect.</td>
+</tr>
+<tr class="odd">
+<td><code>second.pass</code></td>
+<td>Logical; if <code>TRUE</code> (default <code>FALSE</code>), after the events have been fitted the fitted models are subtracted from the trace (the rise samples are bridged linearly) and the detection is run once more on that residual, to catch a second bubble hidden inside the first one’s window. New events overlapping a first-pass event (within <code>min_gap</code>) are discarded; the others are appended, with their <code>intercept</code> shifted back to the raw trace so that the models can still be drawn.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-1" class="level4">
+<h4 class="anchored" data-anchor-id="details-1">Details</h4>
+<p><strong>Detection.</strong> The signal is first robustly standardised (median / MAD) and interpolated onto a regular <code>dt</code>-second grid. Rolling dispersion is then computed and compared to an adaptive threshold defined as the maximum of an empirical quantile (<code>var.quantile</code>) and a robust bound (<span class="math inline">\(median + k \times MAD\)</span>). Contiguous supra-threshold runs are merged (<code>min_gap</code>) and filtered by duration (<code>min_length</code>).</p>
+<p>The two methods differ in what the variance is taken over. <code>"variance"</code> uses the concentration itself, which responds strongly to a step but is also inflated by a steep diffusive rise, so its detection power falls as the trend grows relative to the step. <code>"diff"</code> uses the increments: an ebullition step produces one large increment and a sharp spike, whereas a linear diffusive trend produces roughly constant increments and therefore low differenced dispersion. <code>"diff"</code> is consequently the more robust default across emission regimes, while <code>"variance"</code> retains an advantage for small steps on quiet traces, where differencing amplifies measurement noise.</p>
+<p>A rolling median absolute deviation was evaluated as a third metric and removed: being robust by construction, it suppresses the very outlier that marks a bubble. On test incubations it produced only weak contrast, fragmented single events into several, and inflated summed event magnitude accordingly.</p>
+<p><strong>Magnitude, plain step model.</strong> With <code>magnitude.model = "step"</code>, event magnitude is estimated with the local model <span class="math inline">\(C_t = \beta_0 + \beta_1 (t - t_b) + \beta_2 I(t \ge t_s)\)</span> where <span class="math inline">\(t_b\)</span> is the time of the largest positive increment within the event, <span class="math inline">\(I(t \ge t_s)\)</span> is a step dummy and <span class="math inline">\(\beta_2\)</span> is the magnitude. The pre- and post-bubble lines share the slope <span class="math inline">\(\beta_1\)</span>, so <span class="math inline">\(\beta_2\)</span> is their vertical offset. The dummy switches at <span class="math inline">\(t_s = t_b\)</span>, or at the transient peak <span class="math inline">\(t_p\)</span> when <code>exclude.ramp = TRUE</code> (with the rise removed, both choices separate the same two groups of observations). The regression uses the observations between the neighbouring events, limited to <code>max_reg_window</code> seconds on each side of <span class="math inline">\(t_b\)</span>.</p>
+<p><strong>Magnitude, step + re-equilibration model.</strong> Chamber records of bubbling events usually show a jump, a transient peak and a re-equilibration, rather than a clean step: the bubble gas reaches the analyser before it is mixed through the headspace. In the plain step model the whole transient falls on the post-bubble side, which raises the fitted post-bubble level and biases the magnitude upward, in proportion to the size and duration of the overshoot. With <code>magnitude.model = "step_reequil"</code> (default) the model becomes <span class="math inline">\(C_t = \beta_0 + \beta_1 (t - t_b) + I(t \ge t_s) [\beta_2 + \beta_3 e^{-(t - t_p)/\tau}]\)</span> where <span class="math inline">\(\beta_2\)</span> is the settled step (the gas added to the headspace), <span class="math inline">\(\beta_3\)</span> the amplitude of the transient at the peak and <span class="math inline">\(\tau\)</span> the re-equilibration time constant. For a given <span class="math inline">\(\tau\)</span> the model is linear; <span class="math inline">\(\tau\)</span> is profiled on a logarithmic grid within <code>tau.range</code> and refined with a one-dimensional search that minimises the residual sum of squares. The re-equilibration term is retained only if it lowers the AIC of the plain step model, with an additional penalty of 2 for the profiled <span class="math inline">\(\tau\)</span>; otherwise the plain step estimate is returned. The pre-bubble window of the next event starts after <span class="math inline">\(t_p + 3 \tau\)</span> of the previous event (when this leaves at least 3 pre-bubble observations), so that the tail of one event does not bias the baseline of the next.</p>
+<p>Only events with a positive magnitude are retained, since ebullition adds gas to the headspace. Note that <span class="math inline">\(\beta_1\)</span> next to a large event may still reflect post-bubble dynamics rather than a diffusive rate, because a single slope is shared by the pre- and post-bubble segments.</p>
+</section>
+<section id="examples-1" class="level4">
+<h4 class="anchored" data-anchor-id="examples-1">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"ebullition_overshoot"</span>)<span class="sc">$</span>data</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Default: step + re-equilibration model; the overshoot term is kept here</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>goFlux<span class="sc">:::</span><span class="fu">find.bubbles</span>(e, <span class="st">"CH4dry_ppb"</span>)[, <span class="fu">c</span>(<span class="st">"t.step"</span>, <span class="st">"magnitude"</span>, <span class="st">"overshoot"</span>, <span class="st">"tau"</span>)]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Plain step regression, as in earlier versions</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>goFlux<span class="sc">:::</span><span class="fu">find.bubbles</span>(e, <span class="st">"CH4dry_ppb"</span>, <span class="at">magnitude.model =</span> <span class="st">"step"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">exclude.ramp =</span> <span class="cn">FALSE</span>)[, <span class="fu">c</span>(<span class="st">"t.step"</span>, <span class="st">"magnitude"</span>)]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># one bubble for which the plain step is retained (overshoot = 0)</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"ebullition_floating"</span>)<span class="sc">$</span>data</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>goFlux<span class="sc">:::</span><span class="fu">find.bubbles</span>(e1, <span class="st">"CH4dry_ppb"</span>)[, <span class="fu">c</span>(<span class="st">"t.step"</span>, <span class="st">"magnitude"</span>, <span class="st">"overshoot"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="goAquaFlux.diffusive" class="level3">
+<h3 class="anchored" data-anchor-id="goAquaFlux.diffusive"><code>goAquaFlux.diffusive</code> for estimating diffusive gas flux</h3>
+<p>Diffusive flux on a bubble-free window, via goFlux’s LM/HM models.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/goAquaFlux.diffusive.R" target="_blank">View the <code>goAquaFlux.diffusive</code> source code on GitHub</a></p>
+<section id="usage-2" class="level4">
+<h4 class="anchored" data-anchor-id="usage-2">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">goAquaFlux.diffusive</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  df,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">criteria =</span> <span class="fu">c</span>(<span class="st">"MAE"</span>, <span class="st">"RMSE"</span>, <span class="st">"AICc"</span>, <span class="st">"SE"</span>, <span class="st">"g.factor"</span>, <span class="st">"kappa"</span>, <span class="st">"MDF"</span>, <span class="st">"nb.obs"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"intercept"</span>, <span class="st">"p-value"</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble_gas =</span> <span class="st">"CH4dry_ppb"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubbles =</span> <span class="cn">NULL</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">minimum_window =</span> <span class="dv">30</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">diffusive.window =</span> <span class="fu">c</span>(<span class="st">"pre_bubble"</span>, <span class="st">"deebulliated"</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">abrupt.window =</span> <span class="dv">30</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">abrupt.min.points =</span> <span class="dv">10</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">abrupt.threshold =</span> <span class="fl">0.5</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-2" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-2">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 79%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>A data.frame for a single incubation, as prepared by <code>goAquaFlux</code>. Must contain <code>Etime</code> (starting at 0), <code>flag</code>, the gas column named by <code>gastype</code>, the instrument precision column (<code>*_prec</code>), <code>Vtot</code>, <code>Area</code>, <code>Pcham</code>, <code>Tcham</code>, and (for non-water gases) <code>H2O_mol</code> and/or <code>H2O_ppm</code>.</td>
+</tr>
+<tr class="even">
+<td><code>gastype</code></td>
+<td>Character; name of the gas concentration column.</td>
+</tr>
+<tr class="odd">
+<td><code>criteria</code></td>
+<td>Character vector of model-selection criteria passed to <code>best.flux</code>. Defaults to the full goFlux criteria set.</td>
+</tr>
+<tr class="even">
+<td><code>bubble_gas</code></td>
+<td>Character; the gas used to detect bubbles (typically <code>"CH4dry_ppb"</code>). When <code>gastype == bubble_gas</code> the diffusive window is always truncated at the first detected bubble. For other gases the window is only truncated if a bubble coincides with an abrupt change in that gas (see Details).</td>
+</tr>
+<tr class="odd">
+<td><code>bubbles</code></td>
+<td>Data.frame of bubbling events from <code>find.bubbles</code> (or <code>NULL</code>). Must contain a <code>start</code> column.</td>
+</tr>
+<tr class="even">
+<td><code>minimum_window</code></td>
+<td>Integer; minimum number of observations required in the diffusive window. If fewer are available the function returns <code>NA</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>diffusive.window</code></td>
+<td>Character; which observations carry the diffusive signal for the bubble gas. <code>"pre_bubble"</code> (default) uses only the part of the series before the first detected bubble. <code>"deebulliated"</code> subtracts each event’s fitted model from the trace (see Details) and fits the diffusive models on the whole incubation, which gives a diffusive flux for incubations that bubble too early for a pre-bubble window. <strong>Assumption:</strong> subtracting a bubble’s step assumes the bubble did not change diffusion. A large bubble raises the headspace concentration at once and so lowers the water-air gradient: diffusion after it is slower than it would have been. The HM model absorbs part of this as curvature, but its single saturation curve is not the shape of a gradient that drops at the bubble, so the de-ebulliated diffusive flux can be biased low when the step is large relative to the headspace-water concentration difference. Compare with <code>"pre_bubble"</code> where both are available.</td>
+</tr>
+<tr class="even">
+<td><code>abrupt.window</code></td>
+<td>Numeric; half-width (seconds) of the window used on each side of a candidate bubble time when testing for an abrupt slope change (non-bubble gases only). Default <code>30</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>abrupt.min.points</code></td>
+<td>Integer; minimum points required on each side of the candidate time to run the abrupt-change test. Default <code>10</code>.</td>
+</tr>
+<tr class="even">
+<td><code>abrupt.threshold</code></td>
+<td>Numeric; relative slope-change threshold above which a bubble is deemed to perturb the gas. Default <code>0.5</code> (i.e.&nbsp;50%).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-2" class="level4">
+<h4 class="anchored" data-anchor-id="details-2">Details</h4>
+<p>For the bubble gas itself, ebullition by definition perturbs the signal, so the diffusive window ends at the first detected bubble. For other gases a bubble does not necessarily perturb the concentration; the window is only cut at the first bubble time that is accompanied by an abrupt change in local slope (the ratio of the post- to pre-bubble slope exceeds <code>abrupt.threshold</code>). If no such change is found, the full series is used.</p>
+<p><strong>De-ebulliated trace.</strong> With <code>diffusive.window = "deebulliated"</code> and <code>gastype == bubble_gas</code>, each event in <code>bubbles</code> is removed from the trace before fitting: for observations at or after the event’s step time <code>t.step</code>, the settled step <code>magnitude</code> and, when the re-equilibration term was retained, the transient <code>overshoot * exp(-(t - t.peak) / tau)</code> are subtracted (the plain <code>magnitude.step</code> is used when the event has no re-equilibration term, e.g.&nbsp;<code>magnitude.model = "step"</code>). Observations on the steep rise between <code>t.bubble</code> and <code>t.step</code>, which the event model does not describe, are flagged out (<code>flag = 0</code>; from the event’s detected start to <code>t.peak</code>, and through <code>t.peak + tau</code> when the re-equilibration term was retained), and the models are fitted on the remaining observations. The result is the diffusive accumulation the models of <code>find.bubbles</code> were fitted around, extended over the whole incubation; it is only as good as those fits, so check <code>reequil.complete</code> and the plotted models before relying on it. For gases other than the bubble gas the event models do not apply and the <code>"pre_bubble"</code> rule above is used. Events with <code>NA</code> magnitude are left untouched.</p>
+</section>
+</section>
+<section id="goAquaFlux.ebullition" class="level3">
+<h3 class="anchored" data-anchor-id="goAquaFlux.ebullition"><code>goAquaFlux.ebullition</code> for estimating ebullitive gas flux</h3>
+<p>Ebullitive flux from detected bubble magnitudes.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/goAquaFlux.ebullition.R" target="_blank">View the <code>goAquaFlux.ebullition</code> source code on GitHub</a></p>
+<section id="usage-3" class="level4">
+<h4 class="anchored" data-anchor-id="usage-3">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">goAquaFlux.ebullition</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  df,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  bubbles,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  flux.term,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">final_window.min =</span> <span class="dv">30</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">window_C0Cf =</span> <span class="dv">10</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-3" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-3">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>A data.frame for a single incubation. Must contain an <code>Etime</code> column (elapsed time, seconds, starting at 0) and the gas concentration column named by <code>gastype</code>. Rows are assumed to be sorted by <code>Etime</code>.</td>
+</tr>
+<tr class="even">
+<td><code>gastype</code></td>
+<td>Character; name of the gas concentration column (e.g.&nbsp;<code>"CH4dry_ppb"</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>bubbles</code></td>
+<td>Data.frame of bubbling events from <code>find.bubbles</code> (or <code>NULL</code>). Must contain <code>start</code>, <code>end</code> and <code>magnitude</code>; an optional <code>SE</code> column enables error propagation.</td>
+</tr>
+<tr class="even">
+<td><code>flux.term</code></td>
+<td>Numeric; conversion factor turning a concentration change per unit time into flux units (from <code>flux.term</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>final_window.min</code></td>
+<td>Numeric; minimum time (seconds) that must remain after the last bubble for the full deployment length to be used as the incubation time. If less time remains, the incubation time is truncated to the start of the last bubbling event. Default <code>30</code>.</td>
+</tr>
+<tr class="even">
+<td><code>window_C0Cf</code></td>
+<td>Numeric; duration (seconds) of the initial and final windows used to compute mean start and end concentrations for the two-point endpoint estimate. Default <code>10</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-3" class="level4">
+<h4 class="anchored" data-anchor-id="details-3">Details</h4>
+<p>Ebullitive flux: <span class="math inline">\(F_E = \frac{\sum \Delta C_{bubble}}{t_{inc}} \times K\)</span> with <span class="math inline">\(K\)</span> the flux conversion term and <span class="math inline">\(t_{inc}\)</span> the effective incubation time. Standard errors are propagated assuming independent bubble magnitude estimates: <span class="math inline">\(SE(F_E) = \frac{K}{t_{inc}} \sqrt{\sum SE_{bubble}^2}\)</span></p>
+</section>
+</section>
+<section id="goAquaFlux.total" class="level3">
+<h3 class="anchored" data-anchor-id="goAquaFlux.total"><code>goAquaFlux.total</code> for combining diffusive and ebullitive flux</h3>
+<p>Combine components with error propagation and consistency checks.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/goAquaFlux.total.R" target="_blank">View the <code>goAquaFlux.total</code> source code on GitHub</a></p>
+<section id="usage-4" class="level4">
+<h4 class="anchored" data-anchor-id="usage-4">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">goAquaFlux.total</span>(ebullition_flux, diffusive_flux)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-4" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-4">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ebullition_flux</code></td>
+<td>A list returned by <code>goAquaFlux.ebullition</code>. Must contain at least <code>flux</code> (ebullitive flux), <code>SE</code> (its standard error) and <code>F_tot2pts</code> (the endpoint total-flux estimate).</td>
+</tr>
+<tr class="even">
+<td><code>diffusive_flux</code></td>
+<td>A list returned by <code>goAquaFlux.diffusive</code>. Must contain at least <code>flux</code> (diffusive flux) and <code>SE</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-4" class="level4">
+<h4 class="anchored" data-anchor-id="details-4">Details</h4>
+<p>Total flux: <span class="math inline">\(F_T = F_E + F_D\)</span> Error propagation (independent errors): <span class="math inline">\(SE_T = \sqrt{SE_E^2 + SE_D^2}\)</span></p>
+</section>
+</section>
+<section id="goAquaFlux.diagnostics" class="level3">
+<h3 class="anchored" data-anchor-id="goAquaFlux.diagnostics"><code>goAquaFlux.diagnostics</code> for checking the ebullitive component</h3>
+<p>Checks the part of a <code>goAquaFlux</code> estimate that <code>best.flux</code> does not cover: the separation into diffusive and ebullitive components, via mass-balance closure.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/goAquaFlux.diagnostics.R" target="_blank">View the <code>goAquaFlux.diagnostics</code> source code on GitHub</a></p>
+<section id="usage-5" class="level4">
+<h4 class="anchored" data-anchor-id="usage-5">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">goAquaFlux.diagnostics</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  df,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubbles =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  diffusive_flux,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  flux.term,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">window_C0Cf =</span> <span class="dv">10</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">0.2</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_snr =</span> <span class="dv">10</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">dl_sigma =</span> <span class="dv">20</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-5" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-5">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 81%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>data.frame of one incubation (<code>flag == 1</code> rows).</td>
+</tr>
+<tr class="even">
+<td><code>gastype</code></td>
+<td>Character; gas column, the gas on which bubbles are detected (e.g.&nbsp;<code>"CH4dry_ppb"</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>bubbles</code></td>
+<td>data.frame of bubbles from <code>find.bubbles</code>, or <code>NULL</code>.</td>
+</tr>
+<tr class="even">
+<td><code>diffusive_flux</code></td>
+<td>List returned by <code>goAquaFlux.diffusive</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>flux.term</code></td>
+<td>Numeric; flux term of the incubation.</td>
+</tr>
+<tr class="even">
+<td><code>window_C0Cf</code></td>
+<td>Numeric; seconds averaged at the start and end of the incubation for <span class="math inline">\(\Delta C_{obs}\)</span>. Default 10.</td>
+</tr>
+<tr class="odd">
+<td><code>tolerance</code></td>
+<td>Numeric; accepted deviation of <code>closure</code> from 1. Default 0.2.</td>
+</tr>
+<tr class="even">
+<td><code>min_snr</code></td>
+<td>Numeric; minimum <span class="math inline">\(\vert \Delta C_{obs}\vert /\sigma\)</span> to evaluate the closure. Default 10.</td>
+</tr>
+<tr class="odd">
+<td><code>dl_sigma</code></td>
+<td>Numeric; bubble detection limit in multiples of <span class="math inline">\(\sigma\)</span>. Default 20.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-5" class="level4">
+<h4 class="anchored" data-anchor-id="details-5">Details</h4>
+<p><strong>Mass-balance closure.</strong> When bubbles were detected, the separation is checked against the gas that actually accumulated in the chamber, in concentration units and with mean rates only: <span class="math inline">\(closure = (\bar{s}_D \, T + \sum_i M_i) / \Delta C_{obs}\)</span> <span class="math inline">\(\bar{s}_D\)</span> is the mean diffusive accumulation rate over the diffusive window (slope of the linear model fitted by goFlux on that window, whatever model <code>best.flux</code> selected), <span class="math inline">\(T\)</span> the incubation length, <span class="math inline">\(M_i\)</span> the settled bubble steps and <span class="math inline">\(\Delta C_{obs}\)</span> the difference between the mean concentrations of the last and first <code>window_C0Cf</code> seconds.</p>
+<ul>
+<li><span class="math inline">\(closure &lt; 1\)</span> : part of the accumulated gas is not explained (undetected bubbles, or diffusion faster after the first bubble than before it);</li>
+<li><span class="math inline">\(closure &gt; 1\)</span> : more gas is attributed than accumulated (over-estimated bubbles, or diffusion slowing down after the first bubble, e.g.&nbsp;a curved accumulation measured on a short window).</li>
+</ul>
+<p>Mean rates are used because the reported diffusive flux is an initial slope when <code>best.flux</code> selects the Hutchinson-Mosier model, whereas the ebullitive flux and the observed change are mean rates. Comparing the total flux with a two-point estimate would therefore flag curvature, which is already assessed by the g-factor of <code>best.flux</code>.</p>
+<p>The closure is evaluated only when the observed change is large compared with the noise, estimated robustly from first differences as <span class="math inline">\(\sigma = MAD(\Delta C_t)/\sqrt{2}\)</span>: <span class="math inline">\(|\Delta C_{obs}| &gt;\)</span> <code>min_snr</code> <span class="math inline">\(\times \sigma\)</span>.</p>
+<p><strong>Detection limit.</strong> An incubation without detected bubbles does not prove the absence of ebullition. <code>bubble_detection_limit</code> is the smallest bubble detected reliably (<code>dl_sigma</code> <span class="math inline">\(\times \sigma\)</span>; isolated bubbles of 20 <span class="math inline">\(\sigma\)</span> were detected in 96-100% of synthetic incubations) and <code>ebullition_detection_limit</code> the ebullitive flux of one such bubble over the incubation.</p>
+<p><strong>Calibration.</strong> On synthetic incubations with known fluxes and detected bubbles, with the defaults (<code>tolerance = 0.2</code>, <code>min_snr = 10</code>), 98% of the incubations whose closure failed had a total-flux error &gt; 20%, while those that passed had median absolute errors of 2% (total flux) and 1.5% (ebullitive flux).</p>
+</section>
+</section>
+<section id="flux.plot.aqua" class="level3">
+<h3 class="anchored" data-anchor-id="flux.plot.aqua"><code>flux.plot.aqua</code> for plotting aquatic chamber incubations</h3>
+<p>Per-incubation diagnostic plots of the diffusive window and ebullition events.</p>
+<p><a href="https://github.com/jgewirtzman/goFlux/blob/master/R/flux.plot.aqua.R" target="_blank">View the <code>flux.plot.aqua</code> source code on GitHub</a></p>
+<section id="usage-6" class="level4">
+<h4 class="anchored" data-anchor-id="usage-6">Usage</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.plot.aqua</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  flux.results.ls,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  dataframe,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  gastype,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">shoulder =</span> <span class="dv">30</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plot.display =</span> <span class="fu">c</span>(<span class="st">"diffusive.window"</span>, <span class="st">"ebullition.events"</span>, <span class="st">"bubble.fits"</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.snr =</span> <span class="dv">2</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">bubble.gas =</span> <span class="cn">NULL</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">flux.unit =</span> <span class="cn">NULL</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">quality.check =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">conversion.factor =</span> <span class="dv">1</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arguments-6" class="level4">
+<h4 class="anchored" data-anchor-id="arguments-6">Arguments</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 79%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flux.results.ls</code></td>
+<td>The list returned by <code>goAquaFlux</code> (with <code>return_df = TRUE</code>), containing <code>flux_summary</code>, <code>bubbles</code>, <code>diffusive</code> and <code>diagnostics</code>, plus <code>deebulliated</code> when <code>goAquaFlux()</code> was run with <code>diffusion.window = "deebulliated"</code>: those traces are then drawn as well (retained samples in blue, the masked rise samples as grey crosses) and the LM/HM fits span the whole incubation because they were made on them. <code>bubbles</code> may be <code>NULL</code> when no ebullition detection was run. For backwards compatibility a plain <code>best.flux</code>-style data.frame may also be supplied, in which case the call is delegated to <code>flux.plot</code> and only the diffusive component is plotted.</td>
+</tr>
+<tr class="even">
+<td><code>dataframe</code></td>
+<td>Data.frame of measurements used by <code>goAquaFlux</code>, containing at least <code>UniqueID</code>, <code>Etime</code>, <code>flag</code> and the column named by <code>gastype</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>gastype</code></td>
+<td>Character string; the gas column to plot. One of <code>"CO2dry_ppm"</code>, <code>"COdry_ppb"</code>, <code>"CH4dry_ppb"</code>, <code>"N2Odry_ppb"</code>, <code>"NO2dry_ppb"</code>, <code>"NOdry_ppb"</code>, <code>"NH3dry_ppb"</code> or <code>"H2O_ppm"</code>.</td>
+</tr>
+<tr class="even">
+<td><code>shoulder</code></td>
+<td>Numeric; padding in seconds added before and after the measurement on the x-axis. Default <code>30</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>plot.display</code></td>
+<td>Character vector of overlays to draw, any of <code>"diffusive.window"</code>, <code>"ebullition.events"</code> and <code>"bubble.fits"</code>; other values are an error. Pass <code>NULL</code> to draw the observations and the diffusive fit only. All three overlays are shown by default.</td>
+</tr>
+<tr class="even">
+<td><code>bubble.snr</code></td>
+<td>Numeric or <code>NULL</code>; minimum signal-to-noise ratio (<code>magnitude / SE</code>) for an event’s fitted model to be drawn. The default <code>2</code> corresponds roughly to a magnitude significantly greater than zero at the 5% level. <code>NULL</code> draws the fit of every event, including those whose <code>SE</code> is missing.</td>
+</tr>
+<tr class="odd">
+<td><code>bubble.gas</code></td>
+<td>Character string or <code>NULL</code>; the gas on which ebullition events were detected by <code>goAquaFlux</code>, e.g.&nbsp;<code>"CH4dry_ppb"</code>. Bubble fits are drawn only when <code>gastype</code> matches it, and when it differs the legend names it (e.g.&nbsp;<em>ebullition event (CH4)</em>). A <code>bubble.gas</code> (or <code>bubble_source</code>) column in <code>bubbles</code>, when present, takes precedence. When neither is available, the events are assumed to belong to <code>gastype</code>.</td>
+</tr>
+<tr class="even">
+<td><code>flux.unit</code></td>
+<td>Character string or <code>NULL</code>; the flux unit shown in the caption. Plotmath syntax (for example <code>"nmol~m^-2*s^-1"</code>) is accepted and converted to plain text. When <code>NULL</code>, a unit consistent with <code>gastype</code> is chosen.</td>
+</tr>
+<tr class="odd">
+<td><code>quality.check</code></td>
+<td>Logical; if <code>TRUE</code> (default), the quality check of the diffusive fit and, for the bubble gas, the ebullition check are reported in the figures (see <strong>Details</strong>). Results of an earlier version without ebullition check show the quality check of the diffusive fit only, with a message.</td>
+</tr>
+<tr class="even">
+<td><code>conversion.factor</code></td>
+<td>Numeric greater than zero; multiplier applied to the displayed flux estimates and their standard errors, for reporting in a unit other than the one returned by <code>goAquaFlux</code>. Default <code>1</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="details-6" class="level4">
+<h4 class="anchored" data-anchor-id="details-6">Details</h4>
+<p>Each figure is composed of the following elements.</p>
+<ul>
+<li><strong>Observations</strong>: All records for the incubation are drawn. Points retained by the quality flag (<code>flag == 1</code>) are filled and opaque; discarded points are hollow and faded, so that they remain visible for diagnosis without competing with the retained series. For a gas other than the one the bubbles were detected on (e.g.&nbsp;CO2 with bubbles detected on CH4), when ebullition cut the diffusive window short, only the retained points of the diffusive window are black: those after it, which do not enter any flux estimate for that gas, are light grey (<em>outside diffusive window</em>).</li>
+<li><strong>Diffusive window</strong>: A full-height band from <span class="math inline">\(t = 0\)</span> to the end of the window used to fit the diffusive flux. The extent of the window is taken from <code>n_obs.diffusion</code> in <code>flux_summary</code> and applied to the time-ordered retained series.</li>
+<li><strong>Ebullition events</strong>: Full-height bands spanning the start and end times of each detected bubbling event. Events are detected on a single gas (<code>bubble.gas</code>) and shared by all gases of an incubation. They are drawn for every gas, including one without ebullition, because they show whether the diffusive window was cut short by bubbling or by another selection step. When they come from another gas, the legend names it, e.g.&nbsp;<em>ebullition event (CH4)</em>.</li>
+<li><strong>Diffusive fit</strong>: Only the model selected by <code>best.flux</code> (column <code>model</code> of <code>diffusive</code>) is drawn, in dark blue, and the legend names it, e.g.&nbsp;<em>diffusive fit (HM)</em>. It is drawn only across the diffusive window, since it is not fitted to the ebullitive part of the series. A fit that stops short of, or runs past, the bubble-free portion of the record is then a direct indication that the window was misidentified. For output without a <code>model</code> column (earlier versions), both the LM (dark blue) and HM (sky blue) fits are drawn.</li>
+<li><strong>Bubble models</strong>: For each event whose magnitude is significant (<code>magnitude / SE &gt;= bubble.snr</code>), the model fitted by <code>find.bubbles</code>, in vermillion: a straight pre-bubble trend, a step, and, when <code>find.bubbles</code> retained it (by AIC), a transient overshoot that decays exponentially. The legend says which: <em>bubble model (step)</em> or <em>bubble model (step + overshoot)</em>. It is drawn from the start of the event band to the end of that event’s fit window: pre-bubble lead-in, jump to the transient peak and exponential re-equilibration. When a re-equilibration term was retained, the settled post-bubble level is added as a dashed line; the estimated magnitude is the vertical offset between it and the pre-bubble trend. A curve that has not converged on the dashed line by the end of the fit window indicates an extrapolated settled level (<code>reequil.complete = FALSE</code>). The models are in the units of the gas the events were detected on, so they are drawn only on that gas’s panel (see <code>bubble.gas</code>), and only when it has an ebullitive component: a finite, non-zero <code>flux_ebullition</code> and a total flux that differs from the diffusive flux. Redrawing a model requires the columns <code>intercept</code>, <code>t.bubble</code>, <code>t.step</code>, <code>t.peak</code>, <code>fit.start</code> and <code>fit.end</code> returned by <code>find.bubbles</code>; if <code>bubbles</code> lacks them (output of an earlier version), the fits are skipped with a warning and the rest of the figure is unaffected.</li>
+<li><strong>De-ebulliated fit</strong>: With <code>diffusion.window = "deebulliated"</code> in <code>goAquaFlux</code>, the measured series is drawn in grey (<em>measured</em>), the series with the bubble steps subtracted in sky blue (<em>measured minus bubble steps</em>; the diffusive fit is made on it), the samples of each bubble’s rise, excluded from that fit, as crosses (<em>excluded (bubble rise)</em>), and the step time of each bubble as a dashed vertical line. The diffusive-window band is not drawn, since the window is the whole incubation.</li>
+<li><strong>Flux estimates</strong>: Reported in the plot subtitle, with their unit in the caption. They are placed outside the panel so that they cannot overlap the data for any incubation.</li>
+<li><strong>Quality checks</strong>: When <code>quality.check = TRUE</code>, the caption reports the two complementary checks of <code>goAquaFlux</code>. The quality check of the diffusive fit (<code>quality.check</code> and <code>model</code> from <code>best.flux</code>) is shown for every gas, as in <code>flux.plot</code>. The ebullition check (<code>ebullition.check</code>, see <code>goAquaFlux.diagnostics</code>) is shown only on the panel of the gas the bubbles were detected on, the only gas for which it is computed: the figure of any other gas (e.g.&nbsp;CO2 with bubbles detected on CH4) is assessed from that gas’s own fit alone. The closure is given in brackets and, when no bubble was detected, the detection limit of ebullition.</li>
+</ul>
+<p>If the <strong>ggtext</strong> package is available, the subtitle is rendered with the diffusive and ebullitive estimates coloured to match their respective bands and fits; otherwise a plain-text subtitle is used. The two variants are identical in content.</p>
+<p>Layers are drawn back to front: bands, observations, bubble fits, then the diffusive fit. The y-axis range covers every drawn element within the x-window, including discarded points and extrapolated bubble-fit levels, so that nothing is silently clipped.</p>
+<p>Colours follow the Okabe-Ito palette, which remains distinguishable under the common forms of colour vision deficiency and in greyscale print.</p>
+</section>
+<section id="examples-2" class="level4">
+<h4 class="anchored" data-anchor-id="examples-2">Examples</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">example.closures</span>(<span class="st">"ebullition_overshoot"</span>)<span class="sc">$</span>data</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(e, <span class="st">"CH4dry_ppb"</span>, <span class="at">diffusion.window =</span> <span class="st">"deebulliated"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">flux.plot.aqua</span>(res, e, <span class="st">"CH4dry_ppb"</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Not run:</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(mydata, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>, <span class="at">return_df =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>plots <span class="ot">&lt;-</span> <span class="fu">flux.plot.aqua</span>(res, mydata, <span class="at">gastype =</span> <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect a single incubation by name</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>plots[[<span class="st">"LAKE01-2026-05-12-01"</span>]]</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co"># CO2 of the same incubations, with bubbles detected on CH4: the CH4</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># ebullition events are shown as bands, without the CH4 bubble fits</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>res_co2 <span class="ot">&lt;-</span> <span class="fu">goAquaFlux</span>(mydata, <span class="at">gastype =</span> <span class="st">"CO2dry_ppm"</span>,</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>                      <span class="at">bubble.gas =</span> <span class="st">"CH4dry_ppb"</span>, <span class="at">return_df =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>plots_co2 <span class="ot">&lt;-</span> <span class="fu">flux.plot.aqua</span>(res_co2, mydata, <span class="at">gastype =</span> <span class="st">"CO2dry_ppm"</span>,</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>                            <span class="at">bubble.gas =</span> <span class="st">"CH4dry_ppb"</span>)</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Only the incubations whose ebullition check failed</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>chk <span class="ot">&lt;-</span> res<span class="sc">$</span>flux_summary<span class="sc">$</span>ebullition.check</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>plots[res<span class="sc">$</span>flux_summary<span class="sc">$</span>UniqueID[<span class="sc">!</span><span class="fu">is.na</span>(chk) <span class="sc">&amp;</span> <span class="fu">nzchar</span>(chk) <span class="sc">&amp;</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>                                  chk <span class="sc">!=</span> <span class="st">"no bubble detected"</span>]]</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Write all diagnostics to a multi-page PDF</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="fu">pdf</span>(<span class="st">"ch4_diagnostics.pdf"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">5</span>)</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">lapply</span>(plots, print))</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="fu">dev.off</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+
+</section>
+</section>
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-rheault2024" class="csl-entry" role="listitem">
+Rheault, K., Christiansen, J. R., &amp; Larsen, K. S. (2024). goFlux: A user-friendly way to calculate GHG fluxes yourself, regardless of user experience. <em>Journal of Open Source Software</em>, <em>9</em>(96), 6393. <a href="https://doi.org/10.21105/joss.06393">https://doi.org/10.21105/joss.06393</a>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("^(?:http:|https:)\/\/(?:www\.)*qepanna\.github\.io\/.*$");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./flux2pdf.html" class="pagination-link" aria-label="Plots">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Plots</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./other.html" class="pagination-link" aria-label="Other functions">
+        <span class="nav-page-text">Other functions</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
