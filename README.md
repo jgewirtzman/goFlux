@@ -16,8 +16,8 @@
 > Cite the release together with the JOSS paper (see `citation("goFlux")`).
 > Install a release with
 > `remotes::install_github("jgewirtzman/goFlux@v0.5.0.9003")`. The fork's
-> website, with a [step-by-step tutorial](https://jgewirtzman.github.io/goFlux/tutorial.html),
-> is at <https://jgewirtzman.github.io/goFlux/>.
+> website, with a [step-by-step tutorial](https://jongewirtzman.com/goFlux/tutorial.html),
+> is at <https://jongewirtzman.com/goFlux/>.
 
 ### One Package to rule them all
 
@@ -107,7 +107,7 @@ quality check the results objectively (hence the no experience needed)
 and obtain high quality flux estimates from static chamber measurements
 (wonderful!).
 
-Look up [this webpage](https://jgewirtzman.github.io/goFlux/) for a
+Look up [this webpage](https://jongewirtzman.com/goFlux/) for a
 demonstration of the package usage (the original goFlux site is at
 <https://qepanna.github.io/goFlux/>).
 
