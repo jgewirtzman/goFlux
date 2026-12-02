@@ -54,7 +54,11 @@ page_rules <- c(
   "^windows\\.from\\.table$" = "manualID.qmd",
   "^auto\\.id\\.rise$"   = "manualID.qmd",
   "^find\\.rise$"        = "manualID.qmd",
-  "^find\\.clock\\.offset$" = "manualID.qmd"
+  "^find\\.clock\\.offset$" = "manualID.qmd",
+  "^auto\\.id\\.closures$" = "manualID.qmd",
+  "^find\\.closures$"    = "manualID.qmd",
+  "^match\\.closures$"   = "manualID.qmd",
+  "^trim\\.spikes$"      = "manualID.qmd"
 )
 default_page <- "other.qmd"
 
