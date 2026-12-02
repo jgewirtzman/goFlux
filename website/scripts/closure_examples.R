@@ -55,3 +55,68 @@ for (g in c("CO2dry_ppm", "CH4dry_ppb")) {
 }
 mtext("Time (s)", side = 1, outer = TRUE, line = 1)
 par(op); dev.off()
+
+# ---- Step-by-step figure: website/images/auto_id_steps.png ------------------
+# Same record. (1) running slope and the closures it finds; (2) pairing with
+# the notebook times; (3) the spike check in stem B.
+cl <- attr(m, "closures")
+ys <- run.med(dat$CO2dry_ppm, 5); sl <- run.slope(tt, ys, 21)
+col.nb <- "#0072B2"; col.on <- "#D55E00"; col.win <- adjustcolor("#E69F00", 0.3)
+
+png("website/images/auto_id_steps.png", width = 1500, height = 1900, res = 150)
+layout(matrix(1:5, ncol = 1), heights = c(1, 0.8, 0.75, 1, 0.9))
+op <- par(mar = c(2, 5, 2.2, 1), mgp = c(2.6, 0.7, 0), las = 1, cex.main = 1, font.main = 1, adj = 0)
+
+# A: CO2, smoothed, with the detected closures
+plot(tt, dat$CO2dry_ppm, pch = 16, cex = 0.25, col = "grey55", xlab = "", ylab = "CO2 (ppm)",
+     main = "A")
+lines(tt, ys, col = "black", lwd = 0.8)
+for (i in seq_len(nrow(cl))) rect(sec(cl$onset[i]), par("usr")[3], sec(cl$seg.end[i]), par("usr")[4],
+                                  col = adjustcolor("grey50", 0.15), border = NA)
+abline(v = sec(cl$onset), col = col.on, lty = 2)
+legend("topright", bty = "n", cex = 0.85, lty = c(1, 2, NA), pch = c(NA, NA, 15), pt.cex = 2,
+       col = c("black", col.on, adjustcolor("grey50", 0.3)),
+       legend = c("smoothed CO2", "onset: lowest point just before the run", "closure: onset to end of run"))
+
+# B: running slope against the threshold
+plot(tt, sl, type = "l", xlab = "", ylab = "slope (ppm/s)", ylim = c(-0.3, 0.7),
+     main = "B")
+up <- sl > 0.08
+polygon(c(tt, rev(tt)), c(ifelse(up, sl, 0.08), rep(0.08, length(tt))), col = adjustcolor(col.on, 0.35), border = NA)
+abline(h = 0.08, col = col.on); abline(h = 0, col = "grey70")
+
+# C: matching to the notebook
+plot(NA, xlim = range(tt), ylim = c(0, 3), yaxt = "n", xlab = "", ylab = "",
+     main = "C")
+axis(2, at = c(0.8, 2.2), labels = c("onsets", "notebook"), tick = FALSE)
+rect(sec(aux$search.from[3]), 1.9, sec(aux$search.to[3]), 2.5, col = adjustcolor(col.nb, 0.15), border = NA)
+text(sec(aux$search.to[3]), 1.9, "search window", pos = 2, cex = 0.8, col = col.nb)
+points(sec(aux$start.time), rep(2.2, 3), pch = 21, bg = col.nb, col = "white", cex = 2)
+text(sec(aux$start.time), 2.55, aux$UniqueID, cex = 0.85, col = col.nb)
+points(sec(cl$onset), rep(0.8, nrow(cl)), pch = 21, bg = col.on, col = "white", cex = 2)
+mi <- match(lg$UniqueID, aux$UniqueID)
+arrows(sec(aux$start.time[mi]), 2.05, sec(lg$onset), 0.95, length = 0.08, col = "grey30")
+text(sec(lg$onset), 0.35, paste0(ifelse(lg$offset.secs > 0, "+", ""), round(lg$offset.secs), " s"), cex = 0.8)
+
+# D: stem B, CH4 departures from a 15 s running median
+b <- lg[lg$UniqueID == "stem B", ]; cb <- cl[cl$UniqueID %in% "stem B", ]
+w <- dat[dat$POSIX.time >= b$onset & dat$POSIX.time <= min(cb$seg.end - 5, b$onset + 360), ]
+y <- w$CH4dry_ppb; res <- y - run.med(y, 15); sd.r <- 1.4826 * median(abs(diff(y))) / sqrt(2)
+thr <- max(8 * sd.r, 15); bad <- abs(res) > thr; tw <- sec(w$POSIX.time)
+plot(tw, res, pch = 16, cex = 0.5, col = ifelse(bad, col.on, "grey30"), xlab = "", ylim = c(-2 * thr, max(res) * 1.05), ylab = "CH4 − running median (ppb)",
+     main = "D")
+abline(h = c(-thr, thr), col = col.on, lty = 2); abline(h = 0, col = "grey70")
+text(max(tw), thr * 1.6, paste0("threshold ±", round(thr), " ppb"), pos = 2, offset = 0, cex = 0.8, col = col.on)
+
+# E: stem B window, before and after
+v <- dat[dat$POSIX.time >= b$onset - 30 & dat$POSIX.time <= b$onset + 420, ]
+plot(sec(v$POSIX.time), v$CH4dry_ppb, type = "n", xlab = "Time (s)", ylab = "CH4 (ppb)",
+     main = "E")
+rect(sec(b$start), par("usr")[3], sec(b$end), par("usr")[4], col = col.win, border = NA)
+rect(sec(b$onset), par("usr")[3], sec(b$onset) + 180, par("usr")[4], border = "grey30", lty = 2)
+points(sec(v$POSIX.time), v$CH4dry_ppb, pch = 16, cex = 0.35, col = "grey25")
+abline(v = sec(b$onset), col = col.on, lty = 2)
+legend(sec(b$end) + 5, par("usr")[3] + 0.35 * diff(par("usr")[3:4]), bty = "n", cex = 0.85, pch = c(0, 15), pt.cex = 2, col = c("grey30", adjustcolor("#E69F00", 0.5)),
+       legend = c("default window: onset + 180 s", "window used"))
+mtext("Time (s)", side = 1, line = 2.2, cex = 0.8, adj = 0.5)
+par(op); dev.off()

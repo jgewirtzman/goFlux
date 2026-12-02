@@ -444,7 +444,11 @@ attr(manID, "log")                            # one row per measurement
 
 ![Synthetic record with three closures. Blue: notebook start times. Dashed: detected onsets. Shaded: windows used.](images/auto_id_closures.png){fig-alt="CO2 and CH4 traces with three linear rises; windows shaded orange start at each detected onset, and the second is moved past a CH4 spike."}
 
-On a flat, noisy baseline the onset can fall 10–20 s before the rise starts (as here), so the first seconds of the window are baseline.
+The same record, step by step:
+
+![(A) `find.closures`: CO~2~ smoothed with a 5 s running median; shaded, each closure from its onset (dashed, the lowest point just before the run) to the end of the run. (B) The 20 s running slope of the smoothed CO~2~; a closure is a run above 0.08 ppm/s (line) lasting at least 75 s and rising at least 15 ppm. (C) `match.closures`: each notebook start (blue) is paired with the nearest free onset (orange) within 7 min, closest pairs first; stem C has no written start and takes the onset inside its search window. Numbers: onset minus notebook start. (D) `trim.spikes`, stem B: CH~4~ minus its 15 s running median; points beyond the threshold (the larger of 8 × the noise and 15 ppb, dashed) are a spike. (E) Stem B: the default window, onset + 180 s (outlined), includes the spike, so the window used (shaded) is the longest clean stretch after it, up to 180 s.](images/auto_id_steps.png){fig-alt="Five panels: CO2 trace with closures shaded; running slope with a threshold line; notebook start times linked by arrows to detected onsets; CH4 residuals with a spike above the threshold; CH4 trace with the window moved past the spike."}
+
+On a flat, noisy baseline the onset can fall 10–20 s before the rise starts (as in panels A and E), so the first seconds of the window are baseline.
 
 ```{r}
 #| echo: false
