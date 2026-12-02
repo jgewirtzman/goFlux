@@ -102,7 +102,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-07dd112182c2c175c46433e2bbd3b89a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-11815e1520027ad9add08fe26623ab24.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -308,6 +308,7 @@ window.Quarto = {
   <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works">How it works</a></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
   <li><a href="#quick-start" id="toc-quick-start" class="nav-link" data-scroll-target="#quick-start">Quick start</a></li>
+  <li><a href="#examples-on-synthetic-traces" id="toc-examples-on-synthetic-traces" class="nav-link" data-scroll-target="#examples-on-synthetic-traces">Examples on synthetic traces</a></li>
   <li><a href="#the-de-ebulliated-diffusive-window" id="toc-the-de-ebulliated-diffusive-window" class="nav-link" data-scroll-target="#the-de-ebulliated-diffusive-window">The de-ebulliated diffusive window</a></li>
   <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a>
   <ul>
@@ -436,6 +437,20 @@ window.Quarto = {
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>               <span class="at">plot.display =</span> <span class="fu">c</span>(<span class="st">"diffusive.window"</span>, <span class="st">"ebullition.events"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
+<section id="examples-on-synthetic-traces" class="level2">
+<h2 class="anchored" data-anchor-id="examples-on-synthetic-traces">Examples on synthetic traces</h2>
+<p>The traces below are simulated, not measured: a 10 L chamber over 0.1 m², a linear diffusive rise of 1.5 ppb/s (6.17 nmol m⁻² s⁻¹), 2 ppb noise, and bubbles added as steps that rise over 4 s, overshoot by 30 % and settle with a 12 s time constant. Because the true fluxes are known, each plot can be checked against them. The script that makes them is <code>website/scripts/aqua_examples.R</code>.</p>
+<p><strong>One bubble half-way through.</strong> The diffusive flux is fitted on the 145 s before the bubble (blue window). The bubble is fitted as a step plus overshoot (orange), and its settled step gives the ebullitive flux. Estimated diffusive 6.30 and ebullitive 11.0, against true values of 6.17 and 11.0.</p>
+<p><img src="images/aqua_example_one_bubble.png" class="img-fluid" alt="A rising CH4 trace with one large bubble step at 150 s; the window before it is shaded blue and the bubble event orange."></p>
+<p><strong>A bubble after 20 s.</strong> With the default <code>diffusion.window = "pre_bubble"</code>, the bubble-free window is shorter than <code>diffusion.minimum_window</code>, so there is no diffusive flux (<code>NA</code>). The ebullitive flux is still estimated (8.24, true 8.23).</p>
+<p><img src="images/aqua_example_early_pre_bubble.png" class="img-fluid" alt="The same kind of trace with a bubble at 20 s; only a very short window before it, and no diffusive fit."></p>
+<p>With <code>diffusion.window = "deebulliated"</code>, the bubble step and its overshoot are subtracted from the whole trace (blue points), the samples of the rise are left out (crosses), and the diffusive flux is fitted on everything that remains: 6.29, true 6.17.</p>
+<p><img src="images/aqua_example_early_deebulliated.png" class="img-fluid" alt="The early-bubble trace with the bubble subtracted: a straight blue de-ebulliated series under the measured trace, with the diffusive fit over all of it."></p>
+<p><strong>Three bubbles of different sizes,</strong> de-ebulliated. All three events are found; diffusive 6.41 (true 6.17), ebullitive 22.9 (true 22.6).</p>
+<p><img src="images/aqua_example_three_bubbles.png" class="img-fluid" alt="A trace with three bubble steps of different sizes at 60, 140 and 230 s, each fitted, with the de-ebulliated series and diffusive fit underneath."></p>
+<p><strong>No bubbles.</strong> Nothing is detected, and the diffusive flux is fitted over the whole trace: 6.26, true 6.17.</p>
+<p><img src="images/aqua_example_no_bubbles.png" class="img-fluid" alt="A straight rising trace with no bubbles, fitted over its full length."></p>
+</section>
 <section id="the-de-ebulliated-diffusive-window" class="level2">
 <h2 class="anchored" data-anchor-id="the-de-ebulliated-diffusive-window">The de-ebulliated diffusive window</h2>
 <p>By default the diffusive flux of the bubble gas is fitted on the observations before the first bubble (<code>diffusion.window = "pre_bubble"</code>). An incubation that bubbles within the first <code>diffusion.minimum_window</code> observations (30) then gets no diffusive flux. <code>diffusion.window = "deebulliated"</code> uses the event models that <code>find.bubbles()</code> has already fitted: each event’s settled step and re-equilibration transient are subtracted from the trace, the samples of the rise itself (from the event’s start to its peak) are set to <code>flag = 0</code>, and the LM/HM models are fitted on the remaining observations of the whole incubation. The window used is returned in <code>flux_summary$diffusive_window</code>, and the de-ebulliated traces come back as a fourth element, <code>deebulliated</code>, which <code>flux.plot.aqua()</code> draws (blue points, masked rise samples as grey crosses).</p>
@@ -453,6 +468,20 @@ window.Quarto = {
 </figure>
 </div>
 <p>The option is only as good as the event fits, so read the plot before trusting it. On synthetic traces with a single well-resolved bubble the de-ebulliated flux is within 2 % of the truth, and where the first bubble comes before 30 s it returns a value on 96 % of the incubations (median bias 5 %) against <code>NA</code> on two thirds of them for the default window. It fails where the detector fails: bubbles closer than about 20 s are merged into one event, an event in the last ten seconds of the incubation is not fitted, steps below three times the noise are mostly missed, and every missed event stays in the “de-ebulliated” trace and biases the fit. The default window remains <code>"pre_bubble"</code>. The validation behind these numbers ships with the package in <code>inst/validation/</code>.</p>
+<p>On the same 2400 synthetic traces, the detector finds most bubbles whose step is more than ten times the noise, and the size of the steps it finds is unbiased (median) once they are well above the noise:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/aqua_validation_step_sigma.png" class="img-fluid figure-img" alt="Bar chart of hit rate rising from 0.35 to 0.8 with step-to-noise ratio, and boxplots of step bias narrowing towards zero."></p>
+<figcaption>Share of true bubbles detected (left) and bias of the estimated settled step (right), by the smallest step in the trace divided by the noise.</figcaption>
+</figure>
+</div>
+<p>It rarely reports a bubble where there is none (at most 3 % of bubble-free traces):</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/aqua_validation_false_positives.png" class="img-fluid figure-img" alt="Bar chart of false-positive rates, all below 0.04, for Gaussian and AR(1) noise at 0.5, 2 and 5 ppb."></p>
+<figcaption>Share of bubble-free synthetic traces with at least one detected event, by noise level and noise type.</figcaption>
+</figure>
+</div>
 </section>
 <section id="functions" class="level2">
 <h2 class="anchored" data-anchor-id="functions">Functions</h2>
