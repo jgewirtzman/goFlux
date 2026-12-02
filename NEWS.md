@@ -1,3 +1,13 @@
+# goFlux (development, fork)
+
+* `auto.id.closures()`: new. Observation windows for chambers placed one after
+  another and recorded by one analyzer, when notebook times are approximate or
+  missing: finds every closure in the continuous record from the running CO2
+  slope (`find.closures()`), pairs closures with notebook start times or search
+  windows (`match.closures()`), and takes a fixed-length window from each onset
+  that avoids spikes and dips (`trim.spikes()`). Output in the format of
+  `click.peak2()`, with a log of every choice.
+
 # goFlux 0.5.0.9003 (fork additions, jgewirtzman/goFlux)
 
 GitHub release v0.5.0.9003, Zenodo doi:10.5281/zenodo.23383778.

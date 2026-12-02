@@ -25,6 +25,7 @@ Collate:
     'LM.flux.R'
     'MDF.R'
     'auto.deadband.R'
+    'auto.id.closures.R'
     'auto.id.rise.R'
     'autoID.R'
     'best.flux.R'
